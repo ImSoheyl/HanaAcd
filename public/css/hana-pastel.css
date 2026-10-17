@@ -1,0 +1,26 @@
+/* ==========================================================================
+ *  hana-pastel.css — کاشی‌های آماریِ پاستلی (hs-stat) در همه‌ی بخش‌ها
+ *  رنگ از data-tone می‌آید: sage · honey · coral · sky · lilac · gray
+ *  باید آخرین CSSِ پنل باشد.
+ * ========================================================================== */
+.hs-stat[data-tone] {
+  --pt-bg: #EEF1EF; --pt-line: #DDE3DF; --pt-ink: #33413A;
+  background: var(--pt-bg); border-color: var(--pt-line);
+}
+.hs-stat[data-tone="sage"]  { --pt-bg: #E5F3EA; --pt-line: #C6E3D1; --pt-ink: #1B5E3E; }
+.hs-stat[data-tone="honey"] { --pt-bg: #FCF1D8; --pt-line: #F1DCA6; --pt-ink: #7A4E08; }
+.hs-stat[data-tone="coral"] { --pt-bg: #FCE8E3; --pt-line: #F3C7BD; --pt-ink: #A93727; }
+.hs-stat[data-tone="sky"]   { --pt-bg: #E4EEFC; --pt-line: #C3D7F3; --pt-ink: #274B9E; }
+.hs-stat[data-tone="lilac"] { --pt-bg: #EFEAFB; --pt-line: #D8CDF1; --pt-ink: #4F3B92; }
+.hs-stat[data-tone] .hs-stat-ic { background: rgba(255,255,255,.72); color: var(--pt-ink); box-shadow: 0 0 0 1px rgba(255,255,255,.6) inset; }
+.hs-stat[data-tone] .hs-stat-tx b { color: var(--pt-ink); }
+.hs-stat[data-tone] .hs-stat-tx span { color: color-mix(in srgb, var(--pt-ink) 78%, #fff); }
+.hs-stat[data-tone] .hs-stat-tx small { color: var(--pt-ink); opacity: .85; }
+.hs-stat[data-tone]::after { display: block; background: rgba(255,255,255,.45); opacity: 1; }
+
+/* تیره: سطحِ تیره با رگه‌ای از رنگِ برند (نه رنگِ روشن) */
+html[data-theme="dark"] .hs-stat[data-tone] { --pt-ink: var(--t, #E8EEEA); background: color-mix(in srgb, var(--t, #8E9A93) 13%, #151D19); border-color: color-mix(in srgb, var(--t, #8E9A93) 28%, #151D19); }
+html[data-theme="dark"] .hs-stat[data-tone] .hs-stat-ic { background: color-mix(in srgb, var(--t, #8E9A93) 20%, #151D19); box-shadow: none; }
+html[data-theme="dark"] .hs-stat[data-tone] .hs-stat-tx b { color: #E8EEEA; }
+html[data-theme="dark"] .hs-stat[data-tone] .hs-stat-tx span { color: #B7C2BB; }
+html[data-theme="dark"] .hs-stat[data-tone]::after { background: color-mix(in srgb, var(--t, #8E9A93) 10%, transparent); }

@@ -1,0 +1,58 @@
+{
+  "name": "hana-acd",
+  "version": "0.1.0",
+  "description": "پرتال مدیریت پیش‌دبستانی حاناکیدز — نسخه‌ی در حال مهاجرت از Google Apps Script به Node.js/Express",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "reset-founder": "node scripts/reset-founder.js",
+    "wipe-data": "node scripts/wipe-data.js --yes",
+    "test": "node scripts/smoke-test.js",
+    "test:finance": "node scripts/finance-smoke.js",
+    "test:realtime": "node scripts/realtime-smoke-test.js",
+    "test:zarinpal": "node scripts/zarinpal-mock-test.js",
+    "test:skillmap": "node scripts/skillmap-test.js",
+    "test:skillmap:smoke": "node scripts/skillmap-smoke.js",
+    "test:sitemedia": "node scripts/sitemedia-smoke.js",
+    "db:sql": "node scripts/generate-sql.js",
+    "migrate:images": "node scripts/migrate-images-to-files.js",
+    "build:dark": "node scripts/build-dark-theme.js",
+    "test:ui": "node scripts/ui-smoke.js",
+    "test:security": "node scripts/security-regression.js",
+    "audit:xss": "node scripts/xss-dom-audit.js",
+    "test:e2e": "node scripts/browser-e2e.js",
+    "audit:a11y": "node scripts/browser-a11y-responsive.js",
+    "audit:ux": "node scripts/browser-ux-probe.js",
+    "test:chrome": "node scripts/browser-chrome-check.js",
+    "test:messages": "node scripts/browser-messages-check.js",
+    "test:pickup": "node scripts/pickup-incidents-check.js",
+    "test:safety": "node scripts/browser-safety-check.js",
+    "test:resilience": "node scripts/browser-resilience.js",
+    "audit:landing": "node scripts/browser-landing-audit.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^148.0.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-async-errors": "^3.1.1",
+    "express-rate-limit": "^8.7.0",
+    "mysql2": "^3.11.0",
+    "puppeteer-core": "^24.43.1",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4",
+    "web-push": "^3.6.7"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "jsdom": "^30.1.1",
+    "postcss": "^8.4.47",
+    "socket.io-client": "^4.8.4",
+    "axe-core": "^4.10.0"
+  }
+}

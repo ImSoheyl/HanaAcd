@@ -1,0 +1,179 @@
+/* ==========================================================================
+ *  hana-sections.css — اجزای مشترکِ بخش‌های تازه (مالی، قرارداد، کارنامه، …)
+ *  پیشوند hs-  — با قوانینِ قبلی تداخل ندارد.
+ * ========================================================================== */
+
+:root {
+  --hs-sage: #2E7654; --hs-sage-soft: #E4F1EA;
+  --hs-honey: #B57A14; --hs-honey-soft: #FBEFD8;
+  --hs-coral: #AC4534; --hs-coral-soft: #FBE7E2;
+  --hs-sky: #3767B5; --hs-sky-soft: #E6EDFA;
+  --hs-lilac: #6F5DA8; --hs-lilac-soft: #EEEAF8;
+  --hs-gray: #6B6F6C; --hs-gray-soft: #EFEDE7;
+  --hs-line: #E5EAE6; --hs-ink: #1B2420; --hs-ink-2: #4A5650; --hs-ink-3: var(--p-ink-3, #5E6A63);
+  --hs-e: cubic-bezier(.22, .94, .34, 1);
+}
+[data-tone="sage"] { --t: var(--hs-sage); --ts: var(--hs-sage-soft); }
+[data-tone="honey"] { --t: var(--hs-honey); --ts: var(--hs-honey-soft); }
+[data-tone="coral"] { --t: var(--hs-coral); --ts: var(--hs-coral-soft); }
+[data-tone="sky"] { --t: var(--hs-sky); --ts: var(--hs-sky-soft); }
+[data-tone="lilac"] { --t: var(--hs-lilac); --ts: var(--hs-lilac-soft); }
+[data-tone="gray"] { --t: var(--hs-gray); --ts: var(--hs-gray-soft); }
+
+/* ---------------- تب‌ها (اسکرولِ افقی، اسنپ) ---------------- */
+.hs-tabs {
+  display: flex; gap: 6px; padding: 5px; margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+  border-radius: 20px; background: #F3F6F4; -webkit-overflow-scrolling: touch;
+}
+.hs-tabs::-webkit-scrollbar { display: none; }
+.hs-tab {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border: 0; border-radius: 15px; background: none; cursor: pointer;
+  font: 700 13px/1 inherit; color: var(--hs-ink-2); white-space: nowrap; scroll-snap-align: center;
+  transition: background .25s var(--hs-e), color .25s, box-shadow .25s, transform .2s;
+}
+.hs-tab svg { width: 17px; height: 17px; }
+.hs-tab:hover { color: var(--hs-ink); }
+.hs-tab:active { transform: scale(.96); }
+.hs-tab.on { background: #fff; color: var(--hs-ink); box-shadow: 0 6px 16px -8px rgba(27, 36, 32, .35), 0 1px 2px rgba(27, 36, 32, .08); }
+.hs-tab.on svg { color: var(--hs-honey); }
+.hs-tab-n { font-style: normal; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; background: var(--hs-coral); }
+
+/* ---------------- کاشی‌های آماری ---------------- */
+.hs-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.hs-stats.c3 { grid-template-columns: repeat(3, 1fr); }
+.hs-stats.c2 { grid-template-columns: repeat(2, 1fr); }
+.hs-stat {
+  position: relative; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--hs-line);
+  box-shadow: 0 1px 2px rgba(27, 36, 32, .04), 0 12px 24px -16px rgba(27, 36, 32, .18);
+}
+.hs-stat::after { content: ''; position: absolute; inset-inline-end: -30px; top: -30px; width: 100px; height: 100px; border-radius: 50%; background: var(--ts); opacity: .7; }
+.hs-stat-ic { position: relative; z-index: 1; width: 46px; height: 46px; flex: none; border-radius: 15px; display: grid; place-items: center; color: var(--t); background: var(--ts); }
+.hs-stat-ic svg { width: 23px; height: 23px; }
+.hs-stat-tx { position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hs-stat-tx b { font-size: 18px; font-weight: 800; color: var(--hs-ink); white-space: nowrap; letter-spacing: -.01em; }
+.hs-stat-tx span { font-size: 12px; color: var(--hs-ink-3); font-weight: 600; }
+.hs-stat-tx small { font-size: 11px; color: var(--t); font-weight: 700; }
+
+/* ---------------- کارت/سکشن ---------------- */
+.hs-card { background: #fff; border: 1px solid var(--hs-line); border-radius: 24px; box-shadow: 0 1px 2px rgba(27, 36, 32, .04), 0 14px 30px -20px rgba(27, 36, 32, .2); overflow: hidden; margin-bottom: 18px; }
+.hs-card-h { display: flex; align-items: center; gap: 12px; padding: 18px 22px 10px; flex-wrap: wrap; }
+.hs-card-h h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--hs-ink); }
+.hs-card-h p { margin: 2px 0 0; font-size: 12px; color: var(--hs-ink-3); }
+.hs-card-h .sp { flex: 1; }
+.hs-card-b { padding: 6px 22px 20px; }
+.hs-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.hs-bar .sp { flex: 1; }
+.hs-search-in { position: relative; min-width: 220px; flex: 1 1 240px; max-width: 360px; }
+.hs-search-in input { width: 100%; height: 42px; padding: 0 40px 0 14px; border-radius: 14px; border: 1px solid var(--hs-line); background: #fff; font: inherit; font-size: 13px; outline: none; }
+.hs-search-in input:focus { border-color: var(--hs-honey); box-shadow: 0 0 0 3px rgba(227, 173, 69, .2); }
+.hs-search-in svg { position: absolute; inset-inline-start: 12px; top: 50%; translate: 0 -50%; width: 17px; height: 17px; color: var(--hs-ink-3); }
+.hs-search-in input { padding-inline-start: 38px; padding-inline-end: 14px; }
+.hs-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; font-size: 12.5px; line-height: 1.9; color: var(--hs-ink-2); background: var(--ts, var(--hs-honey-soft)); border: 1px solid rgba(0, 0, 0, .04); }
+.hs-note svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: var(--t, var(--hs-honey)); }
+
+/* ---------------- چیپ / پیشرفت ---------------- */
+.hs-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--t); background: var(--ts); white-space: nowrap; }
+.hs-progress { height: 8px; border-radius: 99px; background: var(--ts, #EFEDE7); overflow: hidden; }
+.hs-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--t), var(--t)); transition: width .8s var(--hs-e); }
+.hs-money { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hs-money.neg { color: var(--hs-coral); } .hs-money.pos { color: var(--hs-sage); }
+
+/* ---------------- جدولِ واکنش‌گرا ---------------- */
+.hs-table-wrap { overflow-x: auto; }
+.hs-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hs-table th { text-align: start; padding: 11px 16px; font-size: 11.5px; font-weight: 800; color: var(--hs-ink-3); background: #FAF7F0; border-bottom: 1px solid var(--hs-line); white-space: nowrap; }
+.hs-table td { padding: 12px 16px; border-bottom: 1px solid #F0EADD; vertical-align: middle; }
+.hs-table tbody tr { transition: background .15s; }
+.hs-table tbody tr:hover { background: #FDFBF6; }
+.hs-table tbody tr:last-child td { border-bottom: 0; }
+.hs-table td b { font-weight: 800; }
+.hs-table td small { display: block; color: var(--hs-ink-3); font-size: 11px; margin-top: 1px; }
+.hs-table .act { display: flex; gap: 6px; justify-content: flex-end; }
+.hs-table .num { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hs-table tr.clickable { cursor: pointer; }
+
+.hs-ib { width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--hs-line); background: #fff; display: inline-grid; place-items: center; cursor: pointer; color: var(--hs-ink-2); transition: all .2s var(--hs-e); }
+.hs-ib svg { width: 16px; height: 16px; }
+.hs-ib:hover { color: var(--hs-honey); border-color: var(--hs-honey); background: var(--hs-honey-soft); transform: translateY(-1px); }
+.hs-ib.danger:hover { color: var(--hs-coral); border-color: var(--hs-coral); background: var(--hs-coral-soft); }
+.hs-ib.ok:hover { color: var(--hs-sage); border-color: var(--hs-sage); background: var(--hs-sage-soft); }
+
+@media (max-width: 760px) {
+  .hs-table-wrap { overflow: visible; }
+  .hs-table, .hs-table tbody, .hs-table tr, .hs-table td { display: block; width: 100%; }
+  .hs-table thead { display: none; }
+  .hs-table tbody { display: grid; gap: 12px; padding: 4px 2px 6px; }
+  .hs-table tr { border: 1px solid var(--hs-line); border-radius: 20px; padding: 6px 4px; background: #fff; box-shadow: 0 8px 20px -16px rgba(27, 36, 32, .3); }
+  .hs-table td { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 14px; border: 0; text-align: end; min-height: 40px; }
+  .hs-table td::before { content: attr(data-label); flex: none; font-size: 11.5px; font-weight: 700; color: var(--hs-ink-3); text-align: start; }
+  .hs-table td.hs-primary { padding: 12px 14px; border-bottom: 1px dashed var(--hs-line); margin-bottom: 4px; justify-content: flex-start; text-align: start; font-size: 14px; }
+  .hs-table td.hs-primary::before { display: none; }
+  .hs-table td.act-cell { justify-content: flex-end; }
+  .hs-table td.act-cell::before { display: none; }
+  .hs-table td.num { text-align: end; }
+  .hs-card-h, .hs-card-b { padding-inline: 16px; }
+}
+
+/* ---------------- ردیفِ اقساط / تایم‌لاین ---------------- */
+.hs-timeline { position: relative; display: flex; flex-direction: column; gap: 10px; padding-inline-start: 26px; }
+.hs-timeline::before { content: ''; position: absolute; inset-inline-start: 9px; top: 8px; bottom: 8px; width: 2px; background: repeating-linear-gradient(180deg, var(--hs-line) 0 6px, transparent 6px 11px); }
+.hs-tl { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 13px 16px; border-radius: 18px; background: #fff; border: 1px solid var(--hs-line); }
+.hs-tl::before { content: ''; position: absolute; inset-inline-start: -23px; top: 20px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--t, var(--hs-ink-3)); box-shadow: 0 0 0 4px #FFFFFF; }
+.hs-tl b { font-size: 13.5px; }
+.hs-tl small { color: var(--hs-ink-3); font-size: 11.5px; }
+.hs-tl .amt { text-align: end; font-weight: 800; font-size: 14px; }
+.hs-tl .bar { grid-column: 1 / -1; }
+
+/* ---------------- کارتِ قرارداد / خانواده ---------------- */
+.hs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.hs-tile { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 22px; background: #fff; border: 1px solid var(--hs-line); box-shadow: 0 10px 24px -20px rgba(27, 36, 32, .35); transition: transform .3s var(--hs-e), box-shadow .3s; }
+.hs-tile:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -20px rgba(27, 36, 32, .4); }
+.hs-tile-h { display: flex; align-items: center; gap: 12px; }
+.hs-tile-h .avatar { flex: none; }
+.hs-tile-h b { display: block; font-size: 14px; }
+.hs-tile-h small { color: var(--hs-ink-3); font-size: 11.5px; }
+.hs-tile-f { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+/* ---------------- شیتِ جزئیات (مودالِ عریض) ---------------- */
+.hs-kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.hs-kv > div { padding: 12px 14px; border-radius: 16px; background: #FAF7F0; }
+.hs-kv b { display: block; font-size: 15px; font-weight: 800; }
+.hs-kv span { font-size: 11.5px; color: var(--hs-ink-3); font-weight: 600; }
+@media (max-width: 520px) { .hs-kv { grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .hs-kv b { font-size: 12.5px; } .hs-kv > div { padding: 10px 8px; } }
+.hs-sec-title { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: 13.5px; font-weight: 800; }
+.hs-sec-title .sp { flex: 1; }
+.hs-list { display: flex; flex-direction: column; gap: 8px; }
+.hs-li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 16px; border: 1px solid var(--hs-line); background: #fff; }
+.hs-li > div:first-child { min-width: 0; flex: 1; }
+.hs-li b { display: block; font-size: 13px; }
+.hs-li small { color: var(--hs-ink-3); font-size: 11.5px; }
+
+/* ---------------- دکمه‌ها و اسپینر ---------------- */
+.btn-danger-solid { background: linear-gradient(135deg, #B63C26, #B84332); color: #fff; box-shadow: 0 10px 20px -10px rgba(184, 67, 50, .6); }
+.hs-spin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); border-top-color: currentColor; animation: hs-rot .7s linear infinite; vertical-align: -2px; }
+.btn-outline .hs-spin, .btn-ghost .hs-spin { border-color: rgba(0, 0, 0, .15); border-top-color: currentColor; }
+@keyframes hs-rot { to { transform: rotate(360deg); } }
+.btn:disabled { opacity: .65; cursor: progress; }
+
+/* ---------------- رسید / تصویر ---------------- */
+.hs-receipt { max-width: 100%; max-height: 60vh; border-radius: 16px; border: 1px solid var(--hs-line); display: block; margin: 0 auto; }
+.hs-card-num { direction: ltr; letter-spacing: 2px; font-weight: 800; font-size: 17px; text-align: center; padding: 14px; border-radius: 16px; background: linear-gradient(135deg, #1E3429, #13221A); color: #F2C56A; }
+
+/* ---------------- بهبودِ موبایلِ اجزای موجود ---------------- */
+@media (max-width: 980px) {
+  .hs-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .hs-stats.c3 { grid-template-columns: repeat(2, 1fr); }
+  .hs-stat { padding: 13px 12px; gap: 10px; border-radius: 20px; }
+  .hs-stat-ic { width: 40px; height: 40px; border-radius: 13px; }
+  .hs-stat-tx b { font-size: 15px; }
+}
+@media (max-width: 520px) {
+  /* کارت‌های KPI قدیمی: دو ستون و فشرده (قبلاً هرکدام تمام‌عرض و خیلی بلند بود) */
+  .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
+  .kpi-grid .hx-kpi { padding: 12px !important; gap: 8px !important; flex-direction: column; align-items: flex-start; }
+  .kpi-grid .hx-kpi-ring { transform: scale(.82); transform-origin: right top; margin-bottom: -6px; }
+  .kpi-grid .hx-kpi-txt b { font-size: 15px !important; }
+  .kpi-grid .hx-kpi-txt span { font-size: 11px !important; }
+  .hs-tab { padding: 9px 13px; font-size: 12.5px; }
+  .hs-bar .btn { flex: 1 1 auto; }
+}

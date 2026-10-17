@@ -1,0 +1,4 @@
+/* فونت‌های محلی — بدون وابستگی به Google Fonts (که در ایران اغلب در دسترس نیست) */
+@font-face { font-family: 'Vazirmatn'; src: url('/fonts/vazir-regular.woff2') format('woff2'); font-weight: 100 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('/fonts/vazir-bold.woff2') format('woff2'); font-weight: 600 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Hasti'; src: url('/fonts/hasti.woff') format('woff'); font-weight: 400 900; font-style: normal; font-display: swap; }

@@ -1,0 +1,11 @@
+const express = require('express');
+const { requireAuth, requireRole } = require('../middleware/auth');
+const ctrl = require('../controllers/notify.controller');
+const router = express.Router();
+router.use(requireAuth, requireRole('Founder', 'Manager', 'Teacher', 'Parent'));
+router.post('/getNotifyOverview', ctrl.getNotifyOverview);
+router.post('/createLinkCode', ctrl.createLinkCode);
+router.post('/unlink', ctrl.unlink);
+router.post('/saveNotifyConfig', ctrl.saveNotifyConfig);
+router.post('/sendTest', ctrl.sendTest);
+module.exports = router;

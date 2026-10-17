@@ -1,0 +1,82 @@
+/** تستِ APIِ «تحویلِ امن» و «حادثه/بهداشت»: جریانِ کامل، جعل، یک‌بارمصرف، تأییدِ ولی، دسترسیِ نقش‌ها */
+const { spawn } = require('child_process'); const fs = require('fs'); const os = require('os'); const path = require('path');
+const PORT = 5300 + Math.floor(Math.random() * 90); const BASE = `http://127.0.0.1:${PORT}`;
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'hana-pk-'));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const nid = (b) => { let t = 0; for (let i = 0; i < 9; i += 1) t += Number(b[i]) * (10 - i); const r = t % 11; return b + (r < 2 ? r : 11 - r); };
+const api = async (p, body, token) => (await fetch(BASE + p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Hana-CSRF': '1', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body || {}) })).json();
+const pw = {};
+async function login(u, p) { let r = await api('/api/auth/login', { username: u, password: pw[u] || p }); if (r.mustChangePassword) { const np = `${p}Zz9!x`; await api('/api/auth/change-password', { oldPassword: pw[u] || p, newPassword: np }, r.token); pw[u] = np; r = await api('/api/auth/login', { username: u, password: np }); } return r; }
+let pass = 0, fail = 0; const ok = (c, m, x) => { if (c) pass += 1; else fail += 1; console.log(`  ${c ? '✓' : '✗'} ${m}${!c && x ? '  ' + JSON.stringify(x).slice(0, 200) : ''}`); };
+const PIC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+(async () => {
+  const srv = spawn('node', ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT: String(PORT), DATA_DIR: DATA, FOUNDER_INITIAL_PASSWORD: 'Founder-Pass-1405' }, stdio: 'ignore' });
+  for (let i = 0; i < 80; i += 1) { try { if ((await fetch(`${BASE}/api/health`)).ok) break; } catch (e) { /* wait */ } await sleep(250); }
+  try {
+    const F = await login('founder', 'Founder-Pass-1405');
+    const c1 = await api('/api/classes/addClass', { name: 'الف', capacity: 10 }, F.token); const c2 = await api('/api/classes/addClass', { name: 'ب', capacity: 10 }, F.token);
+    const t1n = nid('111222333'), t2n = nid('222333444'), s1n = nid('444555666'), pn = nid('777888999');
+    const t1 = await api('/api/manager/addTeacher', { fullName: 'معلم الف', nationalId: t1n, phone: '09120000001', classId: c1.id }, F.token);
+    const t2 = await api('/api/manager/addTeacher', { fullName: 'معلم ب', nationalId: t2n, phone: '09120000002', classId: c2.id }, F.token);
+    const st = await api('/api/manager/addStudent', { fullName: 'سارا احمدی', nationalId: s1n, parentNationalId: pn, parentName: 'ولی احمدی', parentPhone: '09121111111', classId: c1.id, tuitionAmount: 1000000 }, F.token);
+    const T1 = await login(t1n, t1.credentials.password), T2 = await login(t2n, t2.credentials.password), P = await login(pn, st.credentials.password);
+    const sid = st.studentId;
+    console.log('— افرادِ مجاز');
+    let r = await api('/api/pickup/savePerson', { fullName: 'مادربزرگ احمدی', relation: 'مادربزرگ', idLast4: '5678' }, P.token); ok(r.success, 'ثبتِ فردِ مجاز بدونِ عکس (اختیاری)', r);
+    r = await api('/api/pickup/savePerson', { fullName: 'پدربزرگ احمدی', relation: 'پدربزرگ', idLast4: '1234', imageUrl: PIC }, P.token); ok(r.success, 'ثبتِ فردِ مجاز با عکس', r); const pid = r.id;
+    r = await api('/api/pickup/savePerson', { fullName: 'عمو', relation: 'عمو', idLast4: '12' }, P.token); ok(!r.success, 'چهار رقمِ کدملی هنوز الزامی است', r);
+    ok(!(await api('/api/pickup/listPeople', {}, T1.token)).success, 'معلم به افرادِ مجازِ ولی دسترسی ندارد');
+    console.log('— بلیت');
+    r = await api('/api/pickup/createPickup', { studentIds: [sid], personId: pid, days: 1 }, P.token); ok(r.success && r.pickup.code, 'صدورِ بلیت برایِ فردِ مجاز', r); const pk = r.pickup;
+    ok(pk.needApproval === true, 'برایِ فردِ غیرِ والد، تأییدِ ولی پیش‌فرض فعال است');
+    r = await api('/api/pickup/getTicket', { pickupId: pk.id }, P.token); ok(r.success && /<svg/.test(r.svg) && /\/p\//.test(r.url), 'QR و نشانیِ کارت ساخته شد', { ok: r.success });
+    const url = r.url; const token = url.split('/p/')[1];
+    const page = await (await fetch(`${BASE}/p/${token}`)).text(); ok(/معتبر/.test(page) && /<svg/.test(page) && !/1234/.test(page), 'صفحه‌یِ عمومیِ کارت: معتبر + QR + بدونِ کدملی');
+    const bad = await (await fetch(`${BASE}/p/${token.slice(0, -2)}xx`)).text(); ok(/نامعتبر/.test(bad), 'توکنِ دستکاری‌شده «نامعتبر» نشان داده می‌شود');
+    console.log('— اسکن');
+    r = await api('/api/pickup/verify', { token: token.slice(0, -2) + 'xx' }, T1.token); ok(r.success && r.valid === false && r.reason === 'forged', 'QRِ جعلی رد می‌شود', r);
+    r = await api('/api/pickup/verify', { token }, T2.token); ok(r.valid === true && r.pickup.students[0].imageUrl === '' && r.canConfirm.length === 0, 'معلمِ کلاسِ دیگر: معتبر ولی بدونِ عکسِ کودک و بدونِ حقِ تحویل', r.canConfirm);
+    r = await api('/api/pickup/verify', { token }, T1.token); ok(r.valid === true && r.pickup.approval === 'Pending' && r.canConfirm.length === 1, 'معلمِ کلاس: معتبر؛ منتظرِ تأییدِ ولی', r.pickup && r.pickup.approval);
+    r = await api('/api/pickup/confirmHandover', { pickupId: pk.id, idChecked: true }, T1.token); ok(!r.success && r.waiting, 'بدونِ تأییدِ ولی تحویل ممکن نیست', r);
+    r = await api('/api/pickup/respondApproval', { pickupId: pk.id, approve: true }, P.token); ok(r.success, 'ولی تأیید کرد');
+    r = await api('/api/pickup/confirmHandover', { pickupId: pk.id }, T1.token); ok(!r.success, 'بدونِ تطبیقِ کارتِ شناسایی رد می‌شود', r);
+    r = await api('/api/pickup/confirmHandover', { pickupId: pk.id, idChecked: true }, T2.token); ok(!r.success, 'معلمِ کلاسِ دیگر نمی‌تواند تحویل دهد', r);
+    r = await api('/api/pickup/confirmHandover', { pickupId: pk.id, idChecked: true }, T1.token); ok(r.success && r.completed, 'تحویلِ موفق + تکمیلِ بلیت', r);
+    r = await api('/api/pickup/verify', { token }, T1.token); ok(r.valid === false && r.reason === 'completed', 'اسکنِ دوم: «استفاده‌شده»', r);
+    const pg2 = await (await fetch(`${BASE}/p/${token}`)).text(); ok(/استفاده شده/.test(pg2), 'صفحه‌یِ عمومی بعد از تحویل «استفاده‌شده»');
+    console.log('— کدِ دستی، لغو، ردِ ولی');
+    r = await api('/api/pickup/createPickup', { studentIds: [sid], personId: 'self' }, P.token); const pk2 = r.pickup; ok(r.success && pk2.needApproval === false, 'بلیتِ خودِ ولی: بدونِ تأییدِ اضافه');
+    r = await api('/api/pickup/verify', { code: pk2.code }, T1.token); ok(r.valid === true, 'اسکن با کدِ ۶ رقمی', r);
+    r = await api('/api/pickup/verify', { code: pk2.code }, T2.token); ok(r.valid === false, 'معلمِ کلاسِ دیگر با کد پیدا نمی‌کند');
+    r = await api('/api/pickup/cancelPickup', { pickupId: pk2.id }, P.token); ok(r.success, 'ولی بلیت را لغو کرد');
+    r = await api('/api/pickup/verify', { code: pk2.code }, T1.token); ok(r.valid === false, 'بلیتِ لغوشده معتبر نیست');
+    r = await api('/api/pickup/createPickup', { studentIds: [sid], personId: pid }, P.token); const pk3 = r.pickup;
+    await api('/api/pickup/verify', { code: pk3.code }, T1.token);
+    r = await api('/api/pickup/respondApproval', { pickupId: pk3.id, approve: false }, P.token); ok(r.success, 'ولی رد کرد');
+    r = await api('/api/pickup/verify', { code: pk3.code }, T1.token); ok(r.valid === false, 'بلیتِ ردشده معتبر نیست');
+    console.log('— قفلِ تلاشِ ناموفق');
+    for (let i = 0; i < 9; i += 1) r = await api('/api/pickup/verify', { code: '000000' }, T2.token);
+    ok(r.reason === 'locked', 'پس از ۸ تلاشِ ناموفق قفل می‌شود', r);
+    console.log('— دسترسی');
+    ok(!(await api('/api/pickup/history', {}, T1.token)).success, 'معلم به تاریخچه‌یِ کل دسترسی ندارد');
+    r = await api('/api/pickup/history', {}, F.token); ok(r.success && r.suspicious.length >= 0 && r.pickups.length >= 3, 'مؤسس تاریخچه را می‌بیند', r.success);
+    r = await api('/api/pickup/saveSettings', { requireIdCheck: false }, F.token); ok(r.success && r.settings.requireIdCheck === false, 'مؤسس تنظیمات را ذخیره می‌کند');
+    ok(!(await api('/api/pickup/createPickup', { studentIds: [sid] }, F.token)).success, 'مؤسس نمی‌تواند به‌جایِ ولی بلیت بسازد');
+    console.log('— حادثه و بهداشت');
+    r = await api('/api/incidents/create', { studentId: sid, type: 'Fall', severity: 'Attention', location: 'Hand', description: 'در حیاط زمین خورد، خراشِ کوچک', action: 'شست‌وشو و چسب زخم', parentCalled: true }, T1.token); ok(r.success, 'معلمِ کلاس گزارش ثبت کرد', r); const inc = r.incident;
+    ok(!(await api('/api/incidents/create', { studentId: sid, type: 'Fall', description: 'x' }, T2.token)).success, 'معلمِ کلاسِ دیگر نمی‌تواند ثبت کند');
+    r = await api('/api/incidents/list', {}, P.token); ok(r.success && r.incidents.length === 1 && r.unack === 1, 'ولی گزارش را می‌بیند (۱ تأییدنشده)', r);
+    ok((await api('/api/incidents/list', {}, T2.token)).incidents.length === 0, 'معلمِ کلاسِ دیگر گزارش را نمی‌بیند');
+    r = await api('/api/incidents/acknowledge', { incidentId: inc.id, note: 'ممنون' }, P.token); ok(r.success, 'ولی «دیدم» زد');
+    ok((await api('/api/incidents/list', {}, P.token)).unack === 0, 'شمارنده‌یِ تأییدنشده صفر شد');
+    r = await api('/api/incidents/update', { incidentId: inc.id, status: 'Closed', managerNote: 'پیگیری شد' }, F.token); ok(r.success, 'مؤسس گزارش را بست');
+    ok(!(await api('/api/incidents/update', { incidentId: inc.id, status: 'Closed' }, P.token)).success, 'ولی نمی‌تواند وضعیت را عوض کند');
+    r = await api('/api/incidents/stats', {}, F.token); ok(r.success && r.total30 === 1, 'آمار', r);
+    r = await api('/api/incidents/saveHealth', { studentId: sid, allergies: 'بادام‌زمینی', medications: 'ندارد', emergencyName: 'مادر', emergencyPhone: '09120000000' }, P.token); ok(r.success, 'ولی پروفایلِ بهداشتی را ذخیره کرد');
+    r = await api('/api/incidents/getHealth', { studentId: sid }, T1.token); ok(r.success && r.profile.allergies === 'بادام‌زمینی', 'معلمِ کلاس پروفایل را می‌بیند');
+    ok(!(await api('/api/incidents/getHealth', { studentId: sid }, T2.token)).success, 'معلمِ کلاسِ دیگر نمی‌بیند');
+    ok(!(await api('/api/incidents/saveHealth', { studentId: sid, notes: 'x' }, T1.token)).success, 'معلم نمی‌تواند پروفایل را ویرایش کند');
+  } catch (e) { fail += 1; console.log('  ✗ استثنا:', e.stack); } finally { srv.kill(); }
+  console.log(`\nنتیجه: ${pass} موفق، ${fail} ناموفق`); process.exit(fail ? 1 : 0);
+})();

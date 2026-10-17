@@ -1,0 +1,119 @@
+/* ==========================================================================
+   HANA · ATELIER X — لایه‌ی «تکمیل» برای اجزای عمومی‌ترِ قدیمی‌ترِ پنل
+   (کارت‌های KPI، جدول‌ها، تب‌های قرصی، لیست‌های ساده، بج‌ها، کارت‌های کلاس،
+   داشبورد ولی، مودال‌ها/فرم‌ها) که هنوز رنگِ اصلیِ آبی/طلاییِ قدیمی را داشتند.
+   این فایل آخرین لایه است؛ فقط رنگ/سایه/گردی را با ATELIER X یکی می‌کند —
+   هیچ کلاس یا ساختاری حذف/اضافه نشده، پس هیچ منطقِ جاوااسکریپتی نمی‌شکند.
+   ========================================================================== */
+
+/* ---------------- دکمه‌ها ---------------- */
+.btn-outline { background: var(--p-surface); color: var(--p-ink); border: 1px solid var(--p-line-2); }
+.btn-outline:hover { border-color: var(--p-sage-2); color: var(--p-sage); }
+.btn-ghost:hover { background: var(--p-canvas-2); color: var(--p-ink); }
+.btn-danger { background: var(--p-coral-soft); color: var(--p-coral); }
+.btn-danger:hover { background: var(--p-coral); color: #fff; }
+.btn-danger-solid { background: var(--p-coral); color: #fff; }
+.btn-danger-solid:hover { filter: brightness(1.08); }
+
+/* ---------------- گرید و کارتِ KPI (قدیمی) ---------------- */
+.kpi-card {
+  background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 22px;
+  padding: 18px 20px; box-shadow: var(--p-sh-1);
+  transition: transform .3s var(--p-e), box-shadow .3s var(--p-e), border-color .3s var(--p-e);
+}
+.kpi-card:hover { transform: translateY(-4px); box-shadow: var(--p-sh-2); }
+.kpi-icon.c-primary { background: var(--p-sage-soft); color: var(--p-sage); }
+.kpi-icon.c-green   { background: var(--p-sage-soft); color: var(--p-sage-2); }
+.kpi-icon.c-gold    { background: var(--p-honey-soft); color: var(--p-honey); }
+.kpi-icon.c-coral   { background: var(--p-coral-soft); color: var(--p-coral); }
+.kpi-icon.c-lavender{ background: var(--p-lilac-soft); color: var(--p-lilac); }
+.kpi-icon.c-pink     { background: #F5E7ED; color: #A24B6F; }
+.kpi-text b { color: var(--p-forest); }
+.kpi-text span { color: var(--p-ink-3); }
+
+/* ---------------- تولبار / جستجو / تب‌های قرصی ---------------- */
+.search-box { background: var(--p-surface); border-color: var(--p-line-2); border-radius: 12px; }
+.search-box:focus-within { border-color: var(--p-sage-2); box-shadow: 0 0 0 4px rgba(46,140,91,.12); }
+.search-box svg { color: var(--p-ink-3); }
+.select-chip { background: var(--p-surface); border-color: var(--p-line-2); color: var(--p-ink); border-radius: 12px; }
+.pill-tabs { background: var(--p-canvas-2); }
+.pill-tab { color: var(--p-ink-3); }
+.pill-tab.active { background: var(--p-surface); color: var(--p-sage); box-shadow: var(--p-sh-1); }
+
+/* ---------------- جدول ---------------- */
+table.data-table th { color: var(--p-ink-3); background: var(--p-canvas-2); border-bottom-color: var(--p-line); }
+table.data-table td { border-bottom-color: var(--p-line); color: var(--p-ink); }
+table.data-table tbody tr:hover { background: var(--p-surface-2); }
+.cell-name .t b { color: var(--p-ink); }
+.cell-name .t small { color: var(--p-ink-3); }
+
+/* ---------------- لیست‌های ساده ---------------- */
+.simple-list-item { border-top-color: var(--p-line); }
+.avatar { background: linear-gradient(145deg, var(--p-sage-2), var(--p-sage)); color: #fff; }
+.avatar.lg { box-shadow: 0 0 0 3px var(--p-surface), 0 0 0 4.5px var(--p-sage-soft); }
+.li-title { color: var(--p-ink); }
+.li-sub { color: var(--p-ink-3); }
+.rank-1 { background: linear-gradient(140deg, var(--p-honey-2), var(--p-honey)); }
+.rank-2 { background: linear-gradient(140deg, #B9BEC4, #8F969E); }
+.rank-3 { background: linear-gradient(140deg, #D89A6A, #B4703F); }
+
+/* ---------------- حالتِ خالی (قدیمی) ---------------- */
+.empty-state svg { color: var(--p-line-2); }
+.empty-state b { color: var(--p-ink-2); }
+.empty-state span { color: var(--p-ink-3); }
+
+/* ---------------- بج‌های وضعیت ---------------- */
+.badge-green   { background: var(--p-sage-soft); color: var(--p-sage); }
+.badge-primary { background: var(--p-sage-soft); color: var(--p-sage); }
+.badge-gold    { background: var(--p-honey-soft); color: #8E6318; } /* a11y: ≥4.5:1 روی زمینه‌ی عسلی (قبلاً #C68A21 ≈ 2.6:1) */
+html[data-theme="dark"] .badge-gold { color: var(--p-honey); }
+.badge-coral   { background: var(--p-coral-soft); color: var(--p-coral); }
+.badge-gray    { background: var(--p-canvas-2); color: var(--p-ink-3); }
+.badge-pink    { background: #F5E7ED; color: #A24B6F; }
+
+/* ---------------- کارت‌های کلاس/معلم/خبر ---------------- */
+.hp-class-card {
+  background: var(--p-surface); border: 1px solid var(--p-line); border-radius: 22px;
+  box-shadow: var(--p-sh-1); border-top: 4px solid var(--p-sage-2);
+  transition: transform .25s var(--p-e), box-shadow .25s var(--p-e);
+}
+.hp-class-card:hover { transform: translateY(-4px); box-shadow: var(--p-sh-3); }
+.hp-class-card h3 { color: var(--p-forest); }
+.hp-class-card .meta { color: var(--p-ink-3); }
+.hp-class-card .meta svg { background: var(--p-canvas-2); color: var(--p-sage); }
+.hp-class-card .cap-track { background: var(--p-canvas-2); }
+.hp-class-card .cap-fill { background: linear-gradient(90deg, var(--p-sage), var(--p-sage-2)); }
+.hp-class-card .foot { border-top-color: var(--p-line); }
+.db-code-tag { background: var(--p-canvas-2); color: var(--p-ink-3); }
+
+/* ---------------- داشبوردِ ولی (قدیمی) ---------------- */
+.pd-child-chip { background: var(--p-surface); border-color: var(--p-line-2); color: var(--p-ink-2); }
+.pd-child-chip.active { border-color: var(--p-sage-2); color: var(--p-sage); background: var(--p-sage-soft); }
+.pd-head-info .meta svg { background: var(--p-canvas-2); color: var(--p-sage); }
+.pd-att-bar { background: var(--p-canvas-2); }
+.pd-att-bar .seg.hp-present { background: linear-gradient(to left, var(--p-sage-2), var(--p-sage)); }
+.pd-att-bar .seg.excused { background: linear-gradient(to left, var(--p-honey-2), var(--p-honey)); }
+.pd-att-bar .seg.hp-absent { background: linear-gradient(to left, #E9887A, var(--p-coral)); }
+.pd-att-legend .dot.hp-present { background: var(--p-sage); }
+.pd-att-legend .dot.excused { background: var(--p-honey); }
+.pd-att-legend .dot.hp-absent { background: var(--p-coral); }
+.pd-report-item { background: var(--p-canvas-2); }
+.pd-report-item span { color: var(--p-ink-3); }
+.pd-report-note { color: var(--p-ink-2); }
+.pd-report-date { color: var(--p-ink-3); }
+
+/* ---------------- مودال‌ها و فرم‌ها ---------------- */
+.modal-box::before { background: linear-gradient(90deg, var(--p-forest-2), var(--p-sage) 45%, var(--p-sage-2) 100%); }
+.modal-close:hover { background: linear-gradient(145deg, var(--p-coral) 0%, #B84A38 100%); }
+.field label { color: var(--p-ink); }
+.field-icon:focus-within .field-icon-ico { color: var(--p-sage); }
+.field input, .field textarea, .field select {
+  border-color: var(--p-line-2); background: var(--p-surface-2); color: var(--p-ink);
+}
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--p-sage-2); background: var(--p-surface); box-shadow: 0 0 0 4px rgba(46,140,91,.12); }
+
+/* select عمومی (فیلترها، پیکرها) و دکمه‌ی تمام‌عرض */
+select:hover { border-color: var(--p-sage-2); }
+select:focus { border-color: var(--p-sage-2); background-color: var(--p-surface); box-shadow: 0 0 0 3px var(--p-sage-soft); }
+.btn-block { background: linear-gradient(135deg, var(--p-sage-2), var(--p-sage)); box-shadow: 0 10px 22px -10px rgba(46,140,91,.55); }
+.btn-block:hover { box-shadow: 0 14px 26px -10px rgba(46,140,91,.6); }

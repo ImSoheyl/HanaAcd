@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "ir.hanakids.app",
+    "sha256_cert_fingerprints": ["75:6A:30:6E:B9:89:D2:3C:94:E0:43:7D:5F:63:9A:50:8F:BF:85:7F:18:A1:E7:3A:41:4C:A5:5F:27:E7:48:8E"]
+  }
+}]

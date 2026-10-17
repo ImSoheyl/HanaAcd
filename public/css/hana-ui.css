@@ -1,0 +1,98 @@
+/* ==========================================================================
+   hana-ui.css — لایه‌ی یکپارچه‌سازیِ اجزای مشترک (مالی، قرارداد، رضایت‌نامه، کارنامه، …)
+   ---------------------------------------------------------------------------
+   اجزای hs-* / fl-* / pp-* پیش‌تر سایه‌ی سنگین، گرادیان و شعاع‌های ناهمگون داشتند و با داشبوردِ جدید
+   هم‌زبان نبودند. این فایل (بعد از همه‌ی CSSهای پنل و قبل از hana-theme) همان زبانِ داشبورد را روی آن‌ها می‌نشاند:
+   خطِ مویی به‌جایِ سایه، مقیاسِ شعاعِ ثابت (--r-*)، توکن‌ها به‌جایِ hex، و حرکتِ کوتاه/هدفمند.
+   فقط ظاهر را عوض می‌کند؛ ساختارِ HTML و رفتار دست‌نخورده است.
+   ========================================================================== */
+
+/* ---------- ابزارِ دسترس‌پذیری: متنِ فقط-برای-صفحه‌خوان ---------- */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- ورودیِ مبلغ: پیش‌نمایشِ زنده ---------- */
+.amt-preview { min-height: 0; margin-top: 6px; font-size: 12px; color: var(--p-ink-3); opacity: 0; transform: translateY(-2px); transition: opacity var(--dur-1, 140ms) var(--ease-out, ease-out), transform var(--dur-1, 140ms) var(--ease-out, ease-out); }
+.amt-preview.on { opacity: 1; transform: none; }
+.amt-preview b { color: var(--p-ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+.amt-preview span { color: var(--p-sage); font-weight: 700; }
+
+/* ---------- تب‌ها: کنترلِ قطعه‌ای (هم‌خانواده با کلیدِ تم) ---------- */
+.hs-tabs { padding: 4px; gap: 4px; border-radius: var(--r-md, 14px); background: var(--p-canvas-2); border: 1px solid var(--p-line); }
+.hs-tab { min-height: 42px; padding: 0 16px; border-radius: 10px; color: var(--p-ink-2); transition: background var(--dur-1, 140ms) var(--ease-out), color var(--dur-1, 140ms) var(--ease-out); }
+.hs-tab:hover { color: var(--p-ink); }
+.hs-tab:active { transform: none; }
+.hs-tab.on { background: var(--p-surface); color: var(--p-ink); box-shadow: 0 0 0 1px var(--p-line); }
+.hs-tab.on svg { color: var(--p-sage); }
+.hs-tab:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }
+
+/* ---------- کاشی‌های آماری ---------- */
+.hs-stats { gap: 12px; }
+.hs-stat { padding: 16px 18px; border-radius: var(--r-xl, 24px); background: var(--p-surface); border: 1px solid var(--p-line); box-shadow: none; }
+.hs-stat::after { display: none; }
+.hs-stat-ic { width: 42px; height: 42px; border-radius: 13px; }
+.hs-stat-ic svg { width: 20px; height: 20px; }
+.hs-stat-tx b { font-size: clamp(16px, 1.6vw, 20px); color: var(--p-ink); font-variant-numeric: tabular-nums; }
+.hs-stat-tx span { color: var(--p-ink-2); }
+@media (max-width: 380px) { .hs-stats { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- کارت‌ها ---------- */
+.hs-card { background: var(--p-surface); border: 1px solid var(--p-line); border-radius: var(--r-xl, 24px); box-shadow: none; margin-bottom: 16px; }
+.hs-card-h { padding: 18px clamp(16px, 2vw, 22px) 10px; }
+.hs-card-h h3 { color: var(--p-ink); }
+.hs-card-h p { color: var(--p-ink-3); }
+.hs-card-b { padding: 6px clamp(16px, 2vw, 22px) 20px; }
+.hs-tile { border-radius: var(--r-xl, 24px); background: var(--p-surface); border: 1px solid var(--p-line); box-shadow: none; transition: border-color var(--dur-1, 140ms) var(--ease-out); }
+.hs-tile:hover { transform: none; box-shadow: none; border-color: var(--p-line-2); }
+.hs-li, .hs-tl { background: var(--p-surface); border-color: var(--p-line); }
+.hs-kv > div { background: var(--p-surface-2); }
+
+/* ---------- جستجو و فیلتر ---------- */
+.hs-search-in input { height: 44px; border-radius: var(--r-md, 14px); background: var(--p-surface); border-color: var(--p-line-2); color: var(--p-ink); }
+.hs-search-in input:focus { border-color: var(--p-sage); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sage) 22%, transparent); outline: none; }
+
+/* ---------- جدول ---------- */
+.hs-table th { background: var(--p-surface-2); color: var(--p-ink-3); border-bottom-color: var(--p-line); }
+.hs-table td { border-bottom-color: var(--p-line); }
+.hs-table tbody tr:hover { background: var(--p-surface-2); }
+.hs-ib { width: 40px; height: 40px; border-radius: 12px; background: var(--p-surface); border-color: var(--p-line-2); }
+.hs-ib:hover { transform: none; }
+@media (max-width: 760px) {
+  .hs-table tr { background: var(--p-surface); border-color: var(--p-line); border-radius: var(--r-lg, 18px); box-shadow: none; }
+}
+
+/* ---------- مالی (fl-*) ---------- */
+.fl-alert { border-radius: var(--r-lg, 18px); min-height: 48px; transition: border-color var(--dur-1, 140ms) var(--ease-out); }
+.fl-alert:hover { transform: none; }
+.fl-alert:focus-visible, .fl-mini:focus-visible, .fl-link:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }
+.fl-net { border-radius: var(--r-lg, 18px); }
+.fl-net b { font-size: clamp(19px, 2vw, 24px); }
+.fl-mrow { border-bottom-color: var(--p-line); }
+.fl-mrow b, .fl-mini .e b { font-variant-numeric: tabular-nums; }
+.fl-chip { min-height: 24px; }
+.fl-hint { background: var(--p-surface-2); color: var(--p-ink-2); border-radius: var(--r-md, 14px); }
+.fl-chart .gl { stroke: var(--p-line); }
+.fl-chart .gt { fill: var(--p-ink-3); }
+.fl-chart .bl { fill: var(--p-ink-2); }
+.fl-donut .tr { stroke: var(--p-line); }
+.fl-legend { color: var(--p-ink-2); }
+/* اسکرولِ افقیِ نمودار روی موبایلِ خیلی باریک: خوانا بماند، نه فشرده */
+@media (max-width: 420px) { .fl-chart-card .hs-card-b { overflow-x: auto; } .fl-chart { min-width: 420px; } }
+.fl-mini { border-radius: var(--r-md, 14px); }
+.fl-mini:hover { background: var(--p-surface-2); }
+.fl-head .btn { min-height: 44px; }
+.fl-today { color: var(--p-ink-2); }
+
+/* ---------- فرم‌ها/مودال‌ها: اهدافِ لمسیِ ۴۴px ---------- */
+.field input, .field select, .field textarea { min-height: 44px; border-radius: var(--r-md, 14px); }
+.field textarea { min-height: 88px; }
+.pp-seg button, .fl-modes button { min-height: 44px; }
+.btn { min-height: 44px; }
+.btn.btn-sm { min-height: 40px; }
+
+/* ---------- موبایل: اهدافِ لمسیِ کوچک که ممیزیِ مرورگری پیدا کرد (۳۲۰px) ---------- */
+@media (max-width: 768px) {
+  .fl-link, a.pp-line { min-height: 44px; }
+  .fl-link { padding-inline: 6px; }
+  .btn.btn-icon { min-width: 44px; }
+  .mx-chip { min-height: 40px; }
+}

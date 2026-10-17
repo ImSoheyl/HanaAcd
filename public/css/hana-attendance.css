@@ -1,0 +1,240 @@
+/* ==========================================================================
+ *  hana-attendance.css — ثبتِ حضور و غیابِ معلم («تابلوی نام‌خوانی»)
+ *  فقط کلاس‌هایِ .att3-* ؛ از توکن‌هایِ --p-* استفاده می‌کند → تمِ تیره خودکار پوشش داده می‌شود.
+ * ========================================================================== */
+.att3 {
+  --a-present: var(--p-sage, #1F6B45);
+  --a-late:    var(--p-honey, #C68A21);
+  --a-excused: var(--p-sky, #3767B5);
+  --a-absent:  var(--p-coral, #B63C26);
+  --a-present-soft: var(--p-sage-soft, #E6EFE6);
+  --a-late-soft:    var(--p-honey-soft, #FBEFD8);
+  --a-excused-soft: var(--p-sky-soft, #E6EDFA);
+  --a-absent-soft:  var(--p-coral-soft, #FBE7E2);
+  --a-dock-b: 12px;
+  position: relative; display: flex; flex-direction: column; gap: 14px;
+}
+.att3 .c-present { --c: var(--a-present); --cs: var(--a-present-soft); }
+.att3 .c-late    { --c: var(--a-late);    --cs: var(--a-late-soft); }
+.att3 .c-excused { --c: var(--a-excused); --cs: var(--a-excused-soft); }
+.att3 .c-absent  { --c: var(--a-absent);  --cs: var(--a-absent-soft); }
+.att3 svg { width: 18px; height: 18px; flex: none; }
+.att3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- سربرگ + تاریخ ---------- */
+.att3-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 16px 20px; border-radius: 22px; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--p-forest, #0E1D16) 0%, var(--p-forest-2, #16281F) 45%, var(--p-sage, #1F6B45) 130%);
+  box-shadow: var(--p-sh-2);
+}
+.att3-head::after { content: ""; position: absolute; inset-inline-start: -40px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.14), transparent 70%); pointer-events: none; }
+.att3-title { position: relative; min-width: 0; }
+.att3-eyebrow { font-size: 11.5px; font-weight: 700; opacity: .75; letter-spacing: .02em; }
+.att3-title h2 { margin: 3px 0 0; font-size: 20px; font-weight: 800; line-height: 1.25; color: #fff; }
+.att3-datebar { position: relative; display: flex; align-items: center; gap: 6px; }
+.att3-nav, .att3-today {
+  height: 42px; min-width: 42px; display: grid; place-items: center; border-radius: 13px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.1); color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; padding: 0 12px;
+  transition: background .16s var(--p-e), transform .16s var(--p-spring);
+}
+.att3-nav { padding: 0; }
+.att3-nav:hover, .att3-today:hover { background: rgba(255,255,255,.2); }
+.att3-nav:active, .att3-today:active { transform: scale(.94); }
+.att3-date {
+  position: relative; height: 42px; min-width: 150px; padding: 0 14px; border-radius: 13px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.2;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.26); cursor: pointer;
+}
+.att3-wd { font-size: 10.5px; opacity: .8; font-weight: 600; }
+.att3-date b { font-size: 13px; font-weight: 800; }
+/* ورودیِ تاریخ (تبدیل‌شده به تقویمِ شمسی توسطِ hana-jalali.js) روی کلِ کادر می‌نشیند و نامرئی است */
+.att3-date .att3-dateinp, .att3-date input.hj-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0 !important; background-image: none !important; border: 0; }
+
+/* ---------- چیدمانِ اصلی ---------- */
+.att3-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; align-items: start; }
+.att3-main { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.att3-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.att3-search {
+  flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 14px;
+  background: var(--p-surface); border: 1px solid var(--p-line-2, var(--p-line)); color: var(--p-ink-3);
+  transition: border-color .16s var(--p-e), box-shadow .16s var(--p-e);
+}
+.att3-search:focus-within { border-color: var(--p-sage); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sage) 18%, transparent); }
+.att3-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; color: var(--p-ink); }
+.att3-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+.att3-chips::-webkit-scrollbar { display: none; }
+.att3-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 11px; border-radius: 99px; white-space: nowrap; cursor: pointer;
+  border: 1px solid var(--p-line); background: var(--p-surface); color: var(--p-ink-2); font: inherit; font-size: 12.5px; font-weight: 700;
+  transition: background .16s var(--p-e), color .16s var(--p-e), border-color .16s var(--p-e);
+}
+.att3-chip b { font-size: 11px; font-weight: 800; min-width: 18px; padding: 1px 5px; border-radius: 99px; background: var(--p-canvas-2); color: var(--p-ink-3); text-align: center; font-variant-numeric: tabular-nums; }
+.att3-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.att3-chip:hover { border-color: var(--p-line-2); }
+.att3-chip.on { background: var(--p-forest, #0E1D16); color: #fff; border-color: transparent; }
+.att3-chip.on b { background: rgba(255,255,255,.18); color: #fff; }
+html[data-theme="dark"] .att3-chip.on { background: var(--p-sage); color: #0F1512; }
+html[data-theme="dark"] .att3-chip.on b { background: rgba(0,0,0,.2); color: #0F1512; }
+
+/* ---------- شبکه‌ی کارت‌ها ---------- */
+.att3-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 10px; }
+.att3-tile {
+  --c: var(--p-line-2, #D2DBD5); --cs: transparent;
+  position: relative; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 18px; overflow: hidden;
+  background: var(--p-surface); border: 1px solid var(--p-line);
+  transition: background .22s var(--p-e), border-color .22s var(--p-e), box-shadow .22s var(--p-e), opacity .25s var(--p-e), transform .25s var(--p-e);
+}
+.att3-tile::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; background: var(--c); opacity: 0; transition: opacity .2s var(--p-e); }
+.att3-tile[data-st="Present"] { --c: var(--a-present); --cs: var(--a-present-soft); }
+.att3-tile[data-st="Late"]    { --c: var(--a-late);    --cs: var(--a-late-soft); }
+.att3-tile[data-st="Excused"] { --c: var(--a-excused); --cs: var(--a-excused-soft); }
+.att3-tile[data-st="Absent"]  { --c: var(--a-absent);  --cs: var(--a-absent-soft); }
+.att3-tile[data-st]:not([data-st=""]) { background: linear-gradient(0deg, var(--cs), var(--cs)), var(--p-surface); border-color: color-mix(in srgb, var(--c) 40%, var(--p-line)); }
+.att3-tile[data-st]:not([data-st=""])::before { opacity: 1; }
+.att3-tile.pop { animation: att3-pop .34s var(--p-spring); }
+.att3-tile.leave { opacity: 0; transform: scale(.96); }
+@keyframes att3-pop { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+.att3-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.att3-av { flex: none; display: inline-flex; padding: 2px; border-radius: 50%; border: 2px solid var(--p-line); transition: border-color .2s var(--p-e); }
+.att3-tile[data-st]:not([data-st=""]) .att3-av { border-color: var(--c); }
+.att3-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 800; color: var(--p-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att3-state { flex: none; font-size: 11px; font-weight: 800; color: var(--c); }
+
+/* ---------- دکمه‌های وضعیت ---------- */
+.att3-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.att3-b {
+  --c: var(--p-ink-3);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; padding: 6px 2px;
+  border-radius: 13px; cursor: pointer; font: inherit; color: var(--p-ink-3);
+  border: 1px solid var(--p-line); background: var(--p-canvas-2);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+  transition: background .16s var(--p-e), color .16s var(--p-e), border-color .16s var(--p-e), transform .16s var(--p-spring), box-shadow .16s var(--p-e);
+}
+.att3-b em { font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 1; }
+.att3-b.b-present { --c: var(--a-present); } .att3-b.b-late { --c: var(--a-late); }
+.att3-b.b-excused { --c: var(--a-excused); } .att3-b.b-absent { --c: var(--a-absent); }
+.att3-b:hover { color: var(--c); border-color: color-mix(in srgb, var(--c) 50%, var(--p-line)); transform: translateY(-2px); }
+.att3-b:active { transform: scale(.92); }
+.att3-b:focus-visible, .att3-chip:focus-visible, .att3-act:focus-visible, .att3-nav:focus-visible, .att3-today:focus-visible, .att3-undo button:focus-visible, .att3 .btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--p-sky, #3767B5) 55%, transparent); outline-offset: 2px;
+}
+.att3-b.on { background: var(--c); border-color: var(--c); color: #fff; box-shadow: 0 6px 14px -6px var(--c); }
+html[data-theme="dark"] .att3-b.on { color: #0F1512; }
+.att3-b.on.just svg path, .att3-b.on.just svg circle { stroke-dasharray: 1; stroke-dashoffset: 1; animation: att3-draw .38s var(--p-e) forwards; }
+@keyframes att3-draw { to { stroke-dashoffset: 0; } }
+
+/* ---------- ستونِ کناری (خلاصه + اقدام‌ها) ---------- */
+.att3-side {
+  position: sticky; top: 14px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 18px;
+  border-radius: 22px; background: var(--p-surface); border: 1px solid var(--p-line); box-shadow: var(--p-sh-2);
+}
+.att3-ringwrap { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+.att3-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.att3-ring circle { fill: none; stroke-width: 11; }
+.att3-track { stroke: var(--p-canvas-2); }
+.att3-seg { stroke: var(--c); stroke-linecap: butt; transition: stroke-dasharray .5s var(--p-e), stroke-dashoffset .5s var(--p-e); }
+.att3-ringtxt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.att3-ringtxt b { font-size: 30px; font-weight: 900; color: var(--p-ink); font-variant-numeric: tabular-nums; }
+.att3-ringtxt span { font-size: 11.5px; color: var(--p-ink-3); margin-top: 3px; font-weight: 700; }
+.att3-bar { display: none; }
+.att3-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.att3-legend li { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 11px; background: var(--p-canvas-2); font-size: 12px; font-weight: 700; color: var(--p-ink-2); }
+.att3-legend .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+.att3-legend span { flex: 1; }
+.att3-legend b { font-variant-numeric: tabular-nums; color: var(--p-ink); }
+.att3-rate { margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--p-ink-3); }
+.att3-bulk { display: flex; flex-direction: column; gap: 8px; }
+.att3-act {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 14px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 800;
+  border: 1px solid color-mix(in srgb, var(--a-present) 35%, var(--p-line)); background: var(--a-present-soft); color: var(--a-present);
+  transition: transform .16s var(--p-spring), background .16s var(--p-e), opacity .16s;
+}
+.att3-act.ghost { background: transparent; border-color: var(--p-line-2, var(--p-line)); color: var(--p-ink-2); }
+.att3-act:hover:not(:disabled) { transform: translateY(-1px); }
+.att3-act:active:not(:disabled) { transform: scale(.97); }
+.att3-act:disabled { opacity: .45; cursor: default; }
+.att3-saveblock { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px dashed var(--p-line-2, var(--p-line)); }
+.att3-savehint { margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--p-ink-3); }
+.att3-save { width: 100%; height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.att3 .btn:disabled { opacity: .5; cursor: default; }
+.att3 .btn.busy { position: relative; pointer-events: none; }
+.att3 .btn.busy::after { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: att3-spin .7s linear infinite; }
+@keyframes att3-spin { to { transform: rotate(360deg); } }
+.att3.is-done .att3-savehint { color: var(--a-present); }
+.att3.is-dirty .att3-savehint { color: var(--a-late); }
+
+/* ---------- نوارِ پایین (موبایل) + بازگردانی ---------- */
+.att3-dock { position: sticky; bottom: var(--a-dock-b); z-index: 6; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.att3-dock > * { pointer-events: auto; }
+.att3-savebar { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 18px; color: #fff; background: var(--p-forest, #0E1D16); box-shadow: var(--p-sh-3); }
+.att3-savebar span { font-size: 12.5px; font-weight: 700; min-width: 0; }
+.att3-savebar .btn { height: 42px; padding: 0 18px; display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.att3-undo { align-self: center; display: flex; align-items: center; gap: 14px; padding: 9px 10px 9px 16px; border-radius: 14px; background: var(--p-ink, #1B2420); color: var(--p-surface, #fff); font-size: 12.5px; font-weight: 700; box-shadow: var(--p-sh-3); animation: att3-rise .28s var(--p-spring); }
+.att3-undo button { height: 32px; padding: 0 12px; border-radius: 10px; border: 0; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 800; background: var(--p-honey-2, #E3AD45); color: #1B2420; }
+@keyframes att3-rise { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ---------- خالی / اسکلت ---------- */
+.att3-empty { grid-column: 1 / -1; padding: 36px 12px; text-align: center; font-size: 13px; font-weight: 700; color: var(--p-ink-3); border: 1px dashed var(--p-line-2, var(--p-line)); border-radius: 18px; }
+.att3-sk { pointer-events: none; }
+.att3-sk i { display: block; height: 14px; border-radius: 8px; background: linear-gradient(90deg, var(--p-canvas-2) 25%, var(--p-line) 50%, var(--p-canvas-2) 75%); background-size: 200% 100%; animation: att3-shim 1.3s linear infinite; }
+.att3-sk i + i { height: 40px; border-radius: 12px; }
+.att3-head.att3-sk { background: var(--p-canvas-2); box-shadow: none; } .att3-head.att3-sk i { width: 40%; height: 22px; }
+@keyframes att3-shim { to { background-position: -200% 0; } }
+
+/* ---------- دسکتاپِ پهن: کارت‌ها متراکم‌تر ---------- */
+@media (min-width: 1280px) {
+  .att3-layout { grid-template-columns: minmax(0, 1fr) 310px; }
+  .att3-grid { grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); }
+}
+
+/* ---------- تبلت ---------- */
+@media (max-width: 900px) {
+  .att3-layout { grid-template-columns: 1fr; }
+  .att3-side {
+    position: static; order: -1; display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; padding: 14px; align-items: center;
+  }
+  .att3-ringwrap { width: 96px; height: 96px; grid-row: span 2; margin: 0; }
+  .att3-ringtxt b { font-size: 21px; } .att3-ringtxt span { font-size: 10px; }
+  .att3-ring circle { stroke-width: 12; }
+  .att3-legend { grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px; }
+  .att3-legend li { padding: 5px 8px; font-size: 11.5px; }
+  .att3-rate { text-align: start; grid-column: 2; }
+  .att3-bulk { grid-column: 1 / -1; flex-direction: row; }
+  .att3-act { flex: 1; }
+  .att3-saveblock { display: none; }
+  .att3-savebar { display: flex; }
+  .att3-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+}
+
+/* ---------- موبایل: فهرستِ تک‌ستونه، دکمه‌هایِ ۴۸px کنارِ نام ---------- */
+@media (max-width: 640px) {
+  .att3 { --a-dock-b: calc(78px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+  .att3-head { padding: 13px 14px; border-radius: 18px; }
+  .att3-title h2 { font-size: 17px; }
+  .att3-datebar { width: 100%; }
+  .att3-date { flex: 1; min-width: 0; }
+  .att3-today { padding: 0 10px; }
+  .att3-legend { grid-template-columns: 1fr 1fr; width: 100%; }
+  .att3-side { grid-template-columns: auto 1fr; }
+  .att3-legend { grid-column: 2; }
+  .att3-rate { display: none; }
+  .att3-grid { grid-template-columns: 1fr; gap: 8px; }
+  .att3-tile { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+  .att3-who { flex: 1 1 auto; min-width: 0; }
+  .att3-state { display: none; }
+  .att3-btns { flex: none; display: flex; gap: 5px; }
+  .att3-b { width: 46px; min-height: 46px; padding: 0; }
+  .att3-b em { display: none; }
+  .att3-b svg { width: 21px; height: 21px; }
+  .att3-tile::before { width: 3px; }
+}
+@media (max-width: 380px) {
+  .att3-b { width: 42px; min-height: 44px; }
+  .att3-name { font-size: 12.5px; }
+}
+
+/* ---------- حرکتِ کمتر ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .att3 *, .att3 *::before, .att3 *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

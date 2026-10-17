@@ -1,0 +1,245 @@
+/* ==========================================================================
+ *  hana-bridge.css — «رشد نرم» (Soft Progress) + «پل خانه» (Home Bridge)
+ *  فقط برای ولی / مدیر / مؤسس. همه‌ی کلاس‌ها با پیشوندِ .sp- ؛ به هیچ کلاسِ معلم دست نمی‌زند.
+ *  از توکن‌هایِ --p-* استفاده می‌کند → تمِ تیره خودکار پوشش داده می‌شود.
+ *  فاصله‌ها: ۸ / ۱۲ / ۱۶ / ۲۰ / ۲۴ ؛ هدفِ لمسی ≥ ۴۴px روی موبایل.
+ * ========================================================================== */
+.sp {
+  --sp-1: 8px; --sp-2: 12px; --sp-3: 16px; --sp-4: 20px; --sp-5: 24px;
+  --sp-spring: cubic-bezier(.34, 1.4, .64, 1); --sp-ease: cubic-bezier(.22, .8, .24, 1);
+  --sp-a-PracticalLife: #A45934; --sp-a-Sensorial: #7B5EA7; --sp-a-Math: #3767B5; --sp-a-Language: #C2386C; --sp-a-Culture: #177974;
+  --sp-ok: var(--p-sage, #2F7A55); --sp-warm: var(--p-coral, #D9694F); --sp-wait: var(--p-honey-2, #B7791F);
+  --sp-r: 18px; --sp-tap: 44px;
+  display: flex; flex-direction: column; gap: var(--sp-2);
+  padding-bottom: calc(var(--sp-2) + env(safe-area-inset-bottom, 0px));
+  min-width: 0;
+}
+html[data-theme="dark"] .sp {
+  --sp-a-PracticalLife: #E0946A; --sp-a-Sensorial: #B79BE0; --sp-a-Math: #7FA9F0; --sp-a-Language: #F08AB0; --sp-a-Culture: #52C7C0;
+}
+.sp *, .sp *::before, .sp *::after { box-sizing: border-box; }
+.sp svg { width: 18px; height: 18px; flex: none; stroke-width: 1.8; }
+.sp .a-PracticalLife { --ac: var(--sp-a-PracticalLife); } .sp .a-Sensorial { --ac: var(--sp-a-Sensorial); } .sp .a-Math { --ac: var(--sp-a-Math); }
+.sp .a-Language { --ac: var(--sp-a-Language); } .sp .a-Culture { --ac: var(--sp-a-Culture); }
+
+/* ---------- ورود: پلکانیِ نرم ---------- */
+@keyframes sp-rise { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes sp-pop { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+.sp-in { animation: sp-rise .45s var(--sp-spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* ---------- سربرگِ فشرده ---------- */
+.sp-hero {
+  position: relative; display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--sp-r); border: 1px solid var(--p-line);
+  background:
+    radial-gradient(260px 90px at 100% 0%, color-mix(in srgb, var(--p-sage, #2F7A55) 16%, transparent), transparent 70%),
+    radial-gradient(220px 90px at 0% 100%, color-mix(in srgb, var(--p-coral, #D9694F) 12%, transparent), transparent 70%),
+    var(--p-surface);
+}
+.sp-hero-ic { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--sp-ok) 14%, var(--p-surface)); color: var(--sp-ok); }
+.sp-hero.coral .sp-hero-ic { background: color-mix(in srgb, var(--sp-warm) 14%, var(--p-surface)); color: var(--sp-warm); }
+.sp-hero-tt { flex: 1 1 160px; min-width: 0; }
+.sp-hero-tt h2 { margin: 0; font-size: 16px; font-weight: 900; line-height: 1.4; color: var(--p-ink); }
+.sp-hero-tt p { margin: 2px 0 0; font-size: 12px; line-height: 1.7; color: var(--p-ink-3); }
+.sp-hero-act { display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; }
+
+/* ---------- نوارِ خلاصه ---------- */
+.sp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); }
+.sp-stat { display: flex; flex-direction: column; gap: 2px; padding: var(--sp-2); border-radius: 14px; border: 1px solid var(--p-line); background: var(--p-surface);
+  min-height: 60px; justify-content: center; transition: transform .25s var(--sp-spring), box-shadow .25s; }
+.sp-stat:hover { transform: translateY(-2px); box-shadow: var(--p-sh-1, 0 6px 16px -10px rgba(0,0,0,.3)); }
+.sp-stat b { font-size: 20px; font-weight: 900; line-height: 1.1; color: var(--p-ink); }
+.sp-stat span { font-size: 11px; font-weight: 700; color: var(--p-ink-3); line-height: 1.4; }
+.sp-stat.warn { background: color-mix(in srgb, var(--sp-wait) 10%, var(--p-surface)); border-color: color-mix(in srgb, var(--sp-wait) 35%, var(--p-line)); }
+.sp-stat.warn b { color: var(--sp-wait); }
+.sp-stat.ok b { color: var(--sp-ok); }
+.sp-stat.warm b { color: var(--sp-warm); }
+
+/* ---------- نوارِ ابزار: جستجو / فیلتر / تاریخ ---------- */
+.sp-bar { display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; }
+.sp-search { flex: 1 1 180px; min-width: 0; position: relative; }
+.sp-search input { width: 100%; min-height: var(--sp-tap); padding: 0 40px 0 var(--sp-2); border-radius: 14px; border: 1px solid var(--p-line-2, var(--p-line)); background: var(--p-surface); color: var(--p-ink); font: inherit; font-size: 13px; }
+.sp-search svg { position: absolute; inset-inline-start: auto; right: 13px; top: 50%; transform: translateY(-50%); color: var(--p-ink-3); pointer-events: none; }
+.sp-search input:focus-visible, .sp-date:focus-visible { outline: 2px solid var(--sp-ok); outline-offset: 1px; }
+.sp-date { min-height: var(--sp-tap); padding: 0 var(--sp-2); border-radius: 14px; border: 1px solid var(--p-line-2, var(--p-line)); background: var(--p-surface); color: var(--p-ink); font: inherit; font-size: 13px; font-weight: 700; }
+.sp-seg { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--p-canvas-2); border: 1px solid var(--p-line); overflow-x: auto; scrollbar-width: none; max-width: 100%; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+.sp-seg::-webkit-scrollbar { display: none; }
+.sp-seg button { flex: none; min-height: 38px; padding: 0 var(--sp-2); border: 0; border-radius: 12px; background: transparent; color: var(--p-ink-3); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 6px; transition: background .2s, color .2s, transform .2s var(--sp-spring); }
+.sp-seg button:active { transform: scale(.95); }
+.sp-seg button.on { background: var(--p-surface); color: var(--p-ink); box-shadow: 0 3px 10px -5px rgba(0,0,0,.3); }
+.sp-seg button i { font-style: normal; font-size: 11px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--p-line); color: var(--p-ink-2); }
+.sp-seg button.on i { background: var(--sp-ok); color: #fff; }
+
+/* ---------- کارت‌ها ---------- */
+.sp-card { border: 1px solid var(--p-line); border-radius: var(--sp-r); background: var(--p-surface); padding: var(--sp-3); min-width: 0; transition: transform .28s var(--sp-spring), box-shadow .28s var(--sp-ease), border-color .2s; }
+.sp-card.lift:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(0,0,0,.35); border-color: var(--p-line-2, var(--p-line)); }
+.sp-card-h { display: flex; align-items: center; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.sp-card-h h3 { margin: 0; font-size: 14px; font-weight: 900; color: var(--p-ink); flex: 1; min-width: 0; }
+.sp-card-h .ic { width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--sp-ok) 13%, var(--p-surface)); color: var(--sp-ok); flex: none; }
+.sp-card-h .ic svg { width: 16px; height: 16px; }
+.sp-grid { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
+
+/* ---------- دکمه‌ها ---------- */
+.sp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--sp-tap); padding: 0 var(--sp-3); border-radius: 14px; border: 1px solid var(--p-line-2, var(--p-line)); background: var(--p-surface); color: var(--p-ink); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: none; transition: transform .22s var(--sp-spring), box-shadow .22s, background .2s; }
+.sp-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 16px -12px rgba(0,0,0,.4); }
+.sp-btn:active { transform: scale(.96); }
+.sp-btn:focus-visible { outline: 2px solid var(--sp-ok); outline-offset: 2px; }
+.sp-btn.pri { background: var(--sp-ok); border-color: var(--sp-ok); color: #fff; }
+.sp-btn.soft { background: color-mix(in srgb, var(--sp-ok) 12%, var(--p-surface)); border-color: transparent; color: var(--sp-ok); }
+.sp-btn.warm { background: color-mix(in srgb, var(--sp-warm) 10%, var(--p-surface)); border-color: color-mix(in srgb, var(--sp-warm) 35%, var(--p-line)); color: var(--sp-warm); }
+.sp-btn[disabled] { opacity: .55; pointer-events: none; }
+.sp-btn svg { width: 16px; height: 16px; }
+.sp-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1); margin-top: var(--sp-2); }
+.sp-acts .sp-btn.wide, .sp-acts > :only-child { grid-column: 1 / -1; }
+
+/* ---------- کارنامه ---------- */
+.sp-rep { position: relative; padding-inline-start: calc(var(--sp-3) + 4px); overflow: hidden; }
+.sp-rep::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; background: var(--rail, var(--p-line-2)); }
+.sp-rep[data-status="Approved"] { --rail: var(--p-sage); }
+.sp-rep[data-status="PendingApproval"] { --rail: var(--p-honey); }
+.sp-rep[data-status="Rejected"], .sp-rep[data-status="RevisionRequested"] { --rail: var(--p-coral); }
+.sp-rep-top { display: flex; align-items: flex-start; gap: var(--sp-2); }
+.sp-rep-who { flex: 1; min-width: 0; }
+.sp-rep-who b { display: block; font-size: 14px; font-weight: 900; color: var(--p-ink); line-height: 1.5; overflow-wrap: anywhere; }
+.sp-rep-who span { display: block; font-size: 11.5px; color: var(--p-ink-3); line-height: 1.7; }
+.sp-note { margin-top: var(--sp-1); padding: var(--sp-1) var(--sp-2); border-radius: 12px; background: color-mix(in srgb, var(--sp-warm) 9%, var(--p-surface)); color: var(--p-ink-2); font-size: 12px; line-height: 1.9; border-inline-start: 3px solid var(--sp-warm); }
+.sp-sec { display: flex; align-items: center; gap: var(--sp-1); margin: var(--sp-1) 2px 0; font-size: 13px; font-weight: 900; color: var(--p-ink); }
+.sp-sec small { font-size: 11px; font-weight: 800; color: var(--p-ink-3); padding: 2px 9px; border-radius: 99px; background: var(--p-canvas-2); }
+.sp-sec.attn small { background: color-mix(in srgb, var(--sp-wait) 18%, var(--p-surface)); color: var(--sp-wait); }
+
+/* ---------- پرونده‌ی رشد (فقط‌خواندنی) ---------- */
+.sp-areas { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.sp-area { --ac: var(--sp-ok); border-top: 3px solid var(--ac); }
+.sp-area-h { display: flex; align-items: center; gap: var(--sp-1); }
+.sp-area-e { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: color-mix(in srgb, var(--ac) 14%, var(--p-surface)); }
+.sp-area-h b { flex: 1; font-size: 13.5px; font-weight: 900; color: var(--p-ink); }
+.sp-area-h em { font-style: normal; font-size: 11px; font-weight: 800; color: var(--ac); }
+.sp-meter { display: flex; gap: 3px; height: 8px; margin: var(--sp-2) 0; }
+.sp-meter i { flex: 1; border-radius: 99px; background: var(--p-line); transform-origin: right; animation: sp-grow .6s var(--sp-ease) both; animation-delay: calc(var(--i, 0) * 25ms + 150ms); }
+.sp-meter i.m { background: var(--ac); } .sp-meter i.p { background: color-mix(in srgb, var(--ac) 45%, var(--p-line)); }
+@keyframes sp-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.sp-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-sk { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--p-line); color: var(--p-ink-3); background: var(--p-surface); }
+.sp-sk::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
+.sp-sk.mastered { color: var(--ac); background: color-mix(in srgb, var(--ac) 11%, var(--p-surface)); border-color: color-mix(in srgb, var(--ac) 30%, var(--p-line)); }
+.sp-sk.mastered::before { background: currentColor; }
+.sp-sk.practicing { color: var(--p-ink-2); }
+.sp-sk.practicing::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.sp-legend { display: flex; gap: var(--sp-2); flex-wrap: wrap; font-size: 11px; color: var(--p-ink-3); font-weight: 700; }
+.sp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- گاه‌شمار ---------- */
+.sp-tl { position: relative; display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.sp-tl::before { content: ''; position: absolute; inset-block: 8px; inset-inline-start: 17px; width: 2px; background: var(--p-line); border-radius: 2px; }
+.sp-tl-i { position: relative; display: flex; gap: var(--sp-2); padding: 0; min-width: 0; }
+.sp-tl-dot { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 17px; background: var(--p-surface); border: 2px solid var(--ac, var(--p-line-2)); }
+.sp-tl-b { flex: 1; min-width: 0; padding: 6px var(--sp-2) 8px; border-radius: 14px; background: var(--p-canvas-2); }
+.sp-tl-b > div { display: flex; align-items: baseline; gap: var(--sp-1); }
+.sp-tl-b b { flex: 1; font-size: 12.5px; font-weight: 800; color: var(--p-ink); }
+.sp-tl-b time { font-size: 10.5px; color: var(--p-ink-3); font-weight: 700; direction: ltr; unicode-bidi: plaintext; }
+.sp-tl-b p { margin: 2px 0 0; font-size: 12px; line-height: 1.9; color: var(--p-ink-2); overflow-wrap: anywhere; }
+.sp-work { display: grid; gap: var(--sp-1); }
+.sp-work-r { display: grid; grid-template-columns: minmax(0, 110px) 1fr auto; align-items: center; gap: var(--sp-1); font-size: 12px; font-weight: 700; color: var(--p-ink-2); }
+.sp-work-r .t { height: 8px; border-radius: 99px; background: var(--p-line); overflow: hidden; }
+.sp-work-r .t i { display: block; height: 100%; border-radius: 99px; background: var(--ac, var(--sp-ok)); transform-origin: right; animation: sp-grow .7s var(--sp-ease) both; }
+.sp-work-r em { font-style: normal; font-size: 11px; color: var(--p-ink-3); }
+
+/* ---------- بازخوردِ خانه ---------- */
+html:root .sp-moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-1); }
+html:root .sp-moods .hp-hf-mood-btn { flex-direction: column; min-height: 72px; padding: var(--sp-1) 2px; border-radius: 16px; gap: 4px; font-size: 11px; font-weight: 800; line-height: 1.35; text-align: center; transition: transform .25s var(--sp-spring), background .2s, border-color .2s, box-shadow .2s; }
+html:root .sp-moods .hp-hf-mood-btn .hp-emoji { font-size: 26px; line-height: 1; }
+html:root .sp-moods .hp-hf-mood-btn:active { transform: scale(.94); }
+html:root .sp-moods .hp-hf-mood-btn.active { transform: translateY(-2px); box-shadow: 0 10px 18px -12px var(--sp-ok); animation: sp-pop .35s var(--sp-spring); }
+html:root .sp-traits { display: flex; flex-wrap: wrap; gap: 6px; }
+html:root .sp-traits .pill-tab { min-height: 40px; padding: 0 14px; border-radius: 99px; font-size: 12.5px; transition: transform .2s var(--sp-spring), background .2s; }
+html:root .sp-traits .pill-tab:active { transform: scale(.94); }
+.sp-form { display: flex; flex-direction: column; gap: var(--sp-2); }
+.sp-form .field { margin: 0; }
+.sp-form label.sp-l { display: block; margin-bottom: var(--sp-1); font-size: 12.5px; font-weight: 900; color: var(--p-ink-2); }
+.sp-form textarea { width: 100%; min-height: 76px; border-radius: 14px; font-size: 13px; line-height: 1.9; resize: vertical; }
+.sp-today { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--sp-warm) 12%, var(--p-surface)); color: var(--sp-warm); }
+.sp-today.done { background: color-mix(in srgb, var(--sp-ok) 13%, var(--p-surface)); color: var(--sp-ok); }
+.sp-hf { display: flex; gap: var(--sp-2); align-items: flex-start; }
+.sp-hf-e { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; flex: none; background: color-mix(in srgb, var(--sp-warm) 11%, var(--p-surface)); }
+.sp-hf-b { flex: 1; min-width: 0; }
+.sp-hf-b > b { display: block; font-size: 13px; font-weight: 900; color: var(--p-ink); overflow-wrap: anywhere; }
+.sp-hf-b small { font-size: 11px; color: var(--p-ink-3); font-weight: 700; }
+.sp-hf-b p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.9; color: var(--p-ink-2); overflow-wrap: anywhere; }
+.sp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.sp-tag { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: var(--p-canvas-2); color: var(--p-ink-2); }
+.sp-mood-mix { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-mood-mix span { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 99px; background: var(--p-canvas-2); font-size: 12px; font-weight: 800; color: var(--p-ink-2); }
+.sp-mood-mix span b { font-size: 16px; font-weight: 900; }
+.sp-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: var(--sp-5) var(--sp-3); text-align: center; border: 1px dashed var(--p-line-2, var(--p-line)); border-radius: var(--sp-r); color: var(--p-ink-3); }
+.sp-empty b { color: var(--p-ink-2); font-size: 13px; } .sp-empty span { font-size: 12px; line-height: 1.8; }
+.sp-skel { height: 84px; border-radius: var(--sp-r); background: linear-gradient(100deg, var(--p-canvas-2) 30%, var(--p-surface) 50%, var(--p-canvas-2) 70%); background-size: 200% 100%; animation: sp-sh 1.3s linear infinite; }
+@keyframes sp-sh { to { background-position: -200% 0; } }
+
+/* ---------- نمایِ کارنامه (مودال / چاپ) ---------- */
+.sp-doc { display: flex; flex-direction: column; gap: var(--sp-2); }
+.sp-doc-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); border-radius: 16px; background: color-mix(in srgb, var(--sp-ok) 9%, var(--p-surface)); border: 1px solid var(--p-line); flex-wrap: wrap; }
+.sp-doc-head b { font-size: 15px; font-weight: 900; color: var(--p-ink); }
+.sp-doc-head span { font-size: 12px; color: var(--p-ink-3); font-weight: 700; }
+.sp-doc-text { padding: var(--sp-2) var(--sp-3); border-radius: 16px; border: 1px solid var(--p-line); background: var(--p-surface); font-size: 13.5px; line-height: 2.1; color: var(--p-ink); overflow-wrap: anywhere; }
+.sp-doc-text p { margin: 0 0 var(--sp-1); }
+.sp-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--sp-1); }
+.sp-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; border: 1px solid var(--p-line); }
+.sp-doc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-1); position: sticky; bottom: 0; padding-top: var(--sp-1); background: linear-gradient(transparent, var(--p-surface) 30%); }
+.sp-doc-acts .sp-btn.pri { order: 2; }
+
+
+/* ---------- گزارش سیستم (مؤسس) ---------- */
+.lg-cats { width: 100%; }
+.lg-wrap { padding: var(--sp-1) var(--sp-2) var(--sp-2); }
+.lg-day { position: sticky; top: 0; z-index: 2; margin: var(--sp-1) 0 6px; padding: 8px 4px 4px; font-size: 12px; font-weight: 900; color: var(--p-ink-3); background: var(--p-surface); }
+.lg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lg-row { --lc: var(--p-ink-3); display: flex; gap: var(--sp-2); padding: var(--sp-2) 4px; border-bottom: 1px solid var(--p-line); min-width: 0; }
+.lg-row:last-child { border-bottom: 0; }
+.lg-row.sev-danger { --lc: var(--p-coral, #D9694F); } .lg-row.sev-warning { --lc: var(--p-honey-2, #B7791F); }
+.lg-row.sev-success { --lc: var(--p-sage, #2F7A55); } .lg-row.sev-info { --lc: var(--p-sky, #3767B5); }
+.lg-ic { width: 36px; height: 36px; border-radius: 12px; flex: none; display: grid; place-items: center; color: var(--lc); background: color-mix(in srgb, var(--lc) 13%, var(--p-surface)); }
+.lg-ic svg { width: 18px; height: 18px; }
+.lg-b { flex: 1; min-width: 0; }
+.lg-top { display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; }
+.lg-top b { font-size: 13px; font-weight: 900; color: var(--p-ink); line-height: 1.6; }
+.lg-sev { font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 99px; color: var(--lc); background: color-mix(in srgb, var(--lc) 13%, var(--p-surface)); }
+.lg-sev.danger { --lc: var(--p-coral, #D9694F); } .lg-sev.warning { --lc: #8A5A0D; } html[data-theme="dark"] .lg-sev.warning { --lc: var(--p-honey-2, #E3AD45); } .lg-sev.success { --lc: var(--p-sage, #2F7A55); } .lg-sev.info { --lc: var(--p-sky, #3767B5); }
+.lg-b p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.9; color: var(--p-ink-2); overflow-wrap: anywhere; }
+.lg-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-1); margin-top: 4px; font-size: 11.5px; color: var(--p-ink-3); font-weight: 700; }
+.lg-meta time { direction: ltr; unicode-bidi: plaintext; flex: none; }
+.lg-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; font-size: 12px; color: var(--p-ink-3); font-weight: 700; }
+@media (max-width: 719px) { .lg-foot .sp-btn { width: 100%; } }
+
+/* دسکتاپ */
+@media (min-width: 720px) {
+  .sp { --sp-tap: 40px; gap: var(--sp-3); }
+  .sp-stats { grid-template-columns: repeat(3, minmax(120px, 200px)); }
+  .sp-hero { padding: var(--sp-2) var(--sp-4); }
+  .sp-hero-tt h2 { font-size: 18px; }
+  .sp-acts { display: flex; flex-wrap: wrap; }
+  .sp-acts .sp-btn { flex: 0 0 auto; min-height: 38px; }
+  .sp-moods .hp-hf-mood-btn { min-height: 80px; }
+  .sp-card { padding: var(--sp-4); }
+  .sp-doc-acts { display: flex; justify-content: flex-start; position: static; background: none; }
+}
+@media (max-width: 719px) {
+  .sp-seg { width: 100%; }
+  .sp-bar .sp-date { flex: 1; }
+  .sp-work-r { grid-template-columns: minmax(0, 88px) 1fr auto; }
+}
+
+/* مودالِ کارنامه: روی موبایل «برگه‌ی پایین»، روی دسکتاپ مودالِ مرکزی */
+@media (max-width: 719px) {
+  .modal-overlay:has(.sp-doc) { align-items: flex-end !important; padding: 0 !important; }
+  .modal-overlay:has(.sp-doc) .modal-box { width: 100% !important; max-width: none !important; max-height: 92dvh; border-radius: 24px 24px 0 0 !important; padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); overflow-y: auto; animation: sp-sheet .38s var(--sp-spring) both; }
+}
+@keyframes sp-sheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp *, .sp *::before, .sp *::after, .modal-overlay:has(.sp-doc) .modal-box { animation: none !important; transition: none !important; }
+}
+@media print {
+  .sp-doc-acts, .sp-seg, .sp-bar { display: none !important; }
+  .sp-doc-text, .sp-doc-head { border-color: #ccc; background: #fff; color: #000; }
+}

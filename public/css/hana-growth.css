@@ -1,0 +1,314 @@
+/* ==========================================================================
+ *  hana-growth.css — رشد و مهارتِ معلم («نقشه‌ی رشد»)
+ *  فقط کلاس‌هایِ .gr3-* ؛ هویتِ بصری: کاغذِ گرم + رنگِ مخصوصِ هر حوزه + نشانه‌هایِ سه‌سطحیِ رشد.
+ *  از توکن‌هایِ --p-* استفاده می‌کند → تمِ تیره خودکار پوشش داده می‌شود.
+ * ========================================================================== */
+.gr3 {
+  --a-PracticalLife: #A45934; --a-Sensorial: #7B5EA7; --a-Math: #3767B5; --a-Language: #C2386C; --a-Culture: #177974; --a-all: var(--p-sage, #1F6B45); --a-none: var(--p-ink-3, #7A857E);
+  --lv0: var(--p-ink-3, #8A948D); --lv1: #C99A1E; --lv2: #1B784F; --gr-on: #fff;
+  --g-dock-b: 12px;
+  position: relative; display: flex; flex-direction: column; gap: 14px;
+}
+html[data-theme="dark"] .gr3 {
+  --a-PracticalLife: #E0946A; --a-Sensorial: #B79BE0; --a-Math: #7FA9F0; --a-Language: #F08AB0; --a-Culture: #52C7C0;
+  --lv1: #E3B44A; --lv2: #4FC58D; --gr-on: #0F1512;
+}
+.gr3 svg { width: 18px; height: 18px; flex: none; }
+.gr3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gr3 [class*="a-"] { --ac: var(--a-all); }
+.gr3 .a-PracticalLife { --ac: var(--a-PracticalLife); } .gr3 .a-Sensorial { --ac: var(--a-Sensorial); } .gr3 .a-Math { --ac: var(--a-Math); }
+.gr3 .a-Language { --ac: var(--a-Language); } .gr3 .a-Culture { --ac: var(--a-Culture); } .gr3 .a-none { --ac: var(--a-none); } .gr3 .a-all { --ac: var(--a-all); }
+.gr3 .l0 { --lc: var(--lv0); } .gr3 .l1 { --lc: var(--lv1); } .gr3 .l2 { --lc: var(--lv2); }
+
+/* ---------- سربرگ: کاغذِ گرم + مشِ رنگیِ حوزه‌ها ---------- */
+.gr3-hero {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 18px 22px; border-radius: 24px; border: 1px solid var(--p-line); box-shadow: var(--p-sh-1, none);
+  background:
+    radial-gradient(420px 160px at 6% 0%, color-mix(in srgb, var(--a-Culture) 20%, transparent), transparent 70%),
+    radial-gradient(380px 150px at 60% 120%, color-mix(in srgb, var(--a-PracticalLife) 16%, transparent), transparent 70%),
+    radial-gradient(360px 150px at 100% 0%, color-mix(in srgb, var(--a-Sensorial) 18%, transparent), transparent 70%),
+    var(--p-surface);
+}
+.gr3-leaf { position: absolute; inset-inline-start: 14px; bottom: -22px; width: 120px; height: 120px; opacity: .1; color: var(--a-Culture); transform: rotate(-12deg); pointer-events: none; }
+.gr3-leaf svg { width: 100%; height: 100%; stroke-width: 1.2; }
+.gr3-heroin { position: relative; min-width: 0; flex: 1 1 320px; }
+.gr3-eyebrow { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .02em; color: var(--a-Culture); padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--a-Culture) 13%, transparent); }
+.gr3-hero h2 { margin: 8px 0 4px; font-size: 22px; font-weight: 900; line-height: 1.3; color: var(--p-ink); }
+.gr3-hero h2 small { font-size: 14px; font-weight: 800; color: var(--p-ink-3); margin-inline-start: 6px; }
+.gr3-hero p { margin: 0; font-size: 12.5px; line-height: 1.9; color: var(--p-ink-3); max-width: 62ch; }
+.gr3-heroside { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.gr3-save { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 800; color: var(--p-ink-3); }
+.gr3-save i { width: 8px; height: 8px; border-radius: 50%; background: var(--p-line-2, #C7D0CA); transition: background .2s; }
+.gr3-save[data-s="saving"] { color: var(--lv1); } .gr3-save[data-s="saving"] i { background: var(--lv1); animation: gr3-pulse 1s ease-in-out infinite; }
+.gr3-save[data-s="saved"] { color: var(--lv2); } .gr3-save[data-s="saved"] i { background: var(--lv2); }
+.gr3-save[data-s="error"] { color: var(--a-Language); } .gr3-save[data-s="error"] i { background: var(--a-Language); }
+@keyframes gr3-pulse { 50% { transform: scale(1.6); opacity: .5; } }
+.gr3-tabs { display: inline-grid; grid-auto-flow: column; gap: 4px; padding: 4px; border-radius: 16px; background: var(--p-canvas-2); border: 1px solid var(--p-line); }
+.gr3-tab { min-height: 40px; padding: 0 16px; border: 0; border-radius: 12px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; color: var(--p-ink-3); background: transparent; transition: background .18s var(--p-e), color .18s var(--p-e), box-shadow .18s; }
+.gr3-tab.on { background: var(--p-surface); color: var(--p-ink); box-shadow: 0 3px 10px -4px rgba(0,0,0,.28); }
+
+/* ---------- نوارِ حوزه‌ها ---------- */
+.gr3-areas { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: -4px; scroll-snap-type: x proximity; }
+.gr3-areas::-webkit-scrollbar { display: none; }
+.gr3-ac { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 6px; border-radius: 14px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--p-ink-2); background: var(--p-surface); border: 1px solid var(--p-line); overflow: hidden; scroll-snap-align: start; transition: background .18s var(--p-e), border-color .18s, transform .16s var(--p-spring), box-shadow .18s; }
+.gr3-ac .e { font-size: 17px; }
+.gr3-ac .bar { position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: color-mix(in srgb, var(--ac) 14%, transparent); }
+.gr3-ac .bar b { display: block; height: 100%; width: 0; background: var(--ac); border-radius: 0 3px 3px 0; transition: width .5s var(--p-e); }
+.gr3-ac:hover { border-color: color-mix(in srgb, var(--ac) 50%, var(--p-line)); transform: translateY(-1px); }
+.gr3-ac:active { transform: scale(.96); }
+.gr3-ac.on { background: color-mix(in srgb, var(--ac) 13%, var(--p-surface)); border-color: var(--ac); color: var(--ac); box-shadow: 0 8px 18px -12px var(--ac); }
+
+/* ---------- خلاصه‌ی کلاس ---------- */
+.gr3-sum { display: grid; grid-template-columns: minmax(180px, 1fr) auto; gap: 8px 22px; align-items: center; padding: 14px 18px; border-radius: 20px; background: var(--p-surface); border: 1px solid var(--p-line); }
+.gr3-sumbar { grid-column: 1 / -1; display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--p-canvas-2); }
+.gr3-sumbar i { display: block; height: 100%; width: 0; transition: width .6s var(--p-e); }
+.gr3-sumbar .m { background: var(--lv2); } .gr3-sumbar .p { background: repeating-linear-gradient(135deg, var(--lv1) 0 5px, color-mix(in srgb, var(--lv1) 70%, #fff) 5px 10px); }
+.gr3-sumleg { grid-column: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.gr3-sumleg li { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--p-ink-2); }
+.gr3-sumleg i { width: 10px; height: 10px; border-radius: 50%; background: var(--lc); } .gr3-sumleg .l0 i { background: transparent; border: 2px dashed var(--lc); }
+.gr3-sumleg b { color: var(--p-ink); font-variant-numeric: tabular-nums; }
+.gr3-sumnote { grid-column: 2; grid-row: 2; margin: 0; font-size: 11.5px; color: var(--p-ink-3); text-align: end; max-width: 34ch; line-height: 1.8; }
+
+/* ---------- ابزارهایِ نقشه‌ی کلاس ---------- */
+.gr3-ctools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gr3-search { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 14px; background: var(--p-surface); border: 1px solid var(--p-line-2, var(--p-line)); color: var(--p-ink-3); transition: border-color .16s, box-shadow .16s; }
+.gr3-search:focus-within { border-color: var(--a-Culture); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-Culture) 18%, transparent); }
+.gr3-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; color: var(--p-ink); }
+.gr3-fcs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+.gr3-fcs::-webkit-scrollbar { display: none; }
+.gr3-fc { flex: none; min-height: 36px; padding: 0 12px; border-radius: 99px; white-space: nowrap; cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; color: var(--p-ink-2); background: var(--p-surface); border: 1px solid var(--p-line); transition: background .16s, color .16s; }
+.gr3-fc.on { background: var(--p-forest, #0E1D16); color: #fff; border-color: transparent; }
+html[data-theme="dark"] .gr3-fc.on { background: var(--a-Culture); color: #0F1512; }
+.gr3-modes { display: inline-grid; grid-auto-flow: column; gap: 3px; padding: 3px; border-radius: 13px; background: var(--p-canvas-2); }
+.gr3-mode { min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; color: var(--p-ink-3); background: transparent; white-space: nowrap; transition: background .16s, color .16s; }
+.gr3-mode.on { background: var(--p-surface); color: var(--p-ink); box-shadow: 0 2px 8px -3px rgba(0,0,0,.25); }
+
+/* ---------- ماتریسِ کلاس ---------- */
+.gr3-mx { display: flex; flex-direction: column; gap: 6px; }
+.gr3-mxh, .gr3-row { display: grid; grid-template-columns: minmax(190px, 1.15fr) minmax(0, calc(var(--cols, 5) * 1fr)) 84px; align-items: center; gap: 10px; }
+.gr3-mxh { padding: 0 14px; position: sticky; top: 0; z-index: 2; background: var(--p-canvas, var(--p-surface)); }
+.gr3-mxh span { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; color: var(--ac, var(--p-ink-3)); padding: 6px 0; line-height: 1.5; }
+.gr3-mxh > span:first-child { color: transparent; }
+.gr3-mxh.a-PracticalLife span, .gr3-mxh.a-Sensorial span, .gr3-mxh.a-Math span, .gr3-mxh.a-Language span, .gr3-mxh.a-Culture span { color: var(--ac); }
+.gr3-mx.focus .gr3-mxh span:not(:first-child):not(:last-child) { justify-content: center; text-align: center; }
+.gr3-row { padding: 8px 14px; border-radius: 16px; background: var(--p-surface); border: 1px solid var(--p-line); transition: border-color .2s, box-shadow .2s; }
+.gr3-row:hover { border-color: var(--p-line-2, var(--p-line)); box-shadow: 0 6px 16px -14px rgba(0,0,0,.4); }
+.gr3-cells { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 8px; align-items: center; }
+.gr3-rname { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; text-align: start; color: inherit; }
+.gr3-rn { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.gr3-rn b { font-size: 13.5px; font-weight: 800; color: var(--p-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr3-rn small { font-size: 11px; color: var(--p-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr3-rname:hover .gr3-rn b { color: var(--a-Culture); }
+.gr3-rmeta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11px; font-weight: 800; color: var(--p-ink-3); font-variant-numeric: tabular-nums; }
+.gr3-rmeta .st { color: var(--lv1); }
+/* حلقه‌ی پیشرفت دورِ آواتار (فقط رسم؛ بدونِ عدد) */
+.gr3-ring { flex: none; display: inline-flex; padding: 3px; border-radius: 50%; background: conic-gradient(var(--lv2) calc(var(--p, 0) * 1%), var(--p-line) 0); transition: background .4s; }
+.gr3-ring > * { border: 2px solid var(--p-surface); border-radius: 50%; }
+.gr3-cell { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 7px 8px; border-radius: 12px; cursor: pointer; font: inherit; color: var(--p-ink-2); border: 1px solid transparent; background: color-mix(in srgb, var(--ac) 8%, var(--p-surface)); transition: transform .16s var(--p-spring), border-color .16s, background .16s; }
+.gr3-cell:hover { border-color: var(--ac); transform: translateY(-2px); background: color-mix(in srgb, var(--ac) 14%, var(--p-surface)); }
+.gr3-cell:active { transform: scale(.96); }
+.gr3-ce { display: none; font-size: 15px; line-height: 1; }
+.gr3-cb { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--ac) 16%, var(--p-canvas-2)); }
+.gr3-cb i { display: block; height: 100%; transition: width .5s var(--p-e); }
+.gr3-cb .m { background: var(--ac); } .gr3-cb .p { background: color-mix(in srgb, var(--ac) 45%, transparent); }
+.gr3-cf { font-size: 11px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; color: var(--ac); }
+.gr3-pipw { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.gr3-pl { display: none; font-size: 10.5px; font-weight: 700; color: var(--p-ink-3); text-align: center; line-height: 1.5; }
+.gr3-pip { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; padding: 0; color: var(--lc); border: 1.5px solid color-mix(in srgb, var(--lc) 45%, var(--p-line)); background: color-mix(in srgb, var(--lc) 9%, var(--p-surface)); -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .18s var(--p-spring), background .16s, border-color .16s; }
+.gr3-pip svg { width: 24px; height: 24px; }
+.gr3-pip:hover { transform: scale(1.1); border-color: var(--lc); } .gr3-pip:active { transform: scale(.88); }
+.gr3-pip.l2 { background: color-mix(in srgb, var(--lc) 16%, var(--p-surface)); border-color: var(--lc); }
+.gr3-tip { margin: 2px 4px 0; font-size: 11.5px; color: var(--p-ink-3); line-height: 1.9; }
+.gr3-empty { padding: 36px 12px; text-align: center; font-size: 13px; font-weight: 700; color: var(--p-ink-3); border: 1px dashed var(--p-line-2, var(--p-line)); border-radius: 18px; }
+
+/* ---------- ارزیابیِ سریعِ یک مهارت ---------- */
+.gr3-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.gr3-pg { padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--ac) 6%, var(--p-surface)); border: 1px solid color-mix(in srgb, var(--ac) 20%, var(--p-line)); }
+.gr3-pgl { display: block; margin-bottom: 7px; font-size: 11.5px; font-weight: 800; color: var(--ac); }
+.gr3-pgc { display: flex; flex-wrap: wrap; gap: 5px; }
+.gr3-pk { min-height: 32px; padding: 0 10px; border-radius: 99px; cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 700; color: var(--p-ink-2); background: var(--p-surface); border: 1px solid var(--p-line); text-align: start; transition: background .15s, color .15s, transform .15s var(--p-spring); }
+.gr3-pk:active { transform: scale(.95); }
+.gr3-pk.on { background: var(--ac); color: #fff; border-color: transparent; }
+html[data-theme="dark"] .gr3-pk.on { color: #0F1512; }
+.gr3-bulk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--ac) 10%, var(--p-surface)); border: 1px dashed color-mix(in srgb, var(--ac) 55%, var(--p-line)); }
+.gr3-bulkt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gr3-bulkt b { font-size: 13.5px; font-weight: 900; color: var(--p-ink); } .gr3-bulkt span { font-size: 11.5px; font-weight: 700; color: var(--p-ink-3); }
+.gr3-bulkb { display: flex; flex-wrap: wrap; gap: 6px; }
+.gr3-bb { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 12px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; color: var(--lc); background: color-mix(in srgb, var(--lc) 11%, var(--p-surface)); border: 1px solid color-mix(in srgb, var(--lc) 40%, var(--p-line)); transition: transform .16s var(--p-spring); }
+.gr3-bb:active { transform: scale(.95); }
+.gr3-mini { min-height: 32px; padding: 0 11px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 800; color: var(--p-ink-2); background: var(--p-surface); border: 1px solid var(--p-line); transition: background .15s, transform .15s var(--p-spring); }
+.gr3-mini:hover { background: var(--p-canvas-2); } .gr3-mini:active { transform: scale(.94); }
+.gr3-mx.skillmode .gr3-row { grid-template-columns: 28px minmax(170px, 1fr) minmax(260px, 340px); }
+.gr3-mx.skillmode .gr3-cells { display: block; }
+.gr3-sel { display: grid; place-items: center; width: 28px; height: 28px; cursor: pointer; }
+.gr3-sel input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--ac); }
+
+/* ---------- مقیاسِ سه‌سطحی ---------- */
+.gr3-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border-radius: 13px; background: var(--p-canvas-2); }
+.gr3-lv { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 4px; border: 0; border-radius: 10px; cursor: pointer; font: inherit; color: var(--p-ink-3); background: transparent; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background .16s var(--p-e), color .16s var(--p-e), transform .16s var(--p-spring), box-shadow .16s; }
+.gr3-lv svg { width: 17px; height: 17px; }
+.gr3-lv em { font-style: normal; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.gr3-lv:hover { color: var(--lc); } .gr3-lv:active { transform: scale(.92); }
+.gr3-lv.on { background: var(--p-surface); color: var(--lc); box-shadow: 0 3px 10px -4px var(--lc); }
+.gr3-lv.on.l2 { background: var(--lc); color: var(--gr-on); box-shadow: 0 6px 14px -6px var(--lc); }
+.gr3-lv.on svg { animation: gr3-pop .34s var(--p-spring); }
+@keyframes gr3-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.gr3-lv.l2.on { --gr-on: #fff; } html[data-theme="dark"] .gr3-lv.l2.on { --gr-on: #0F1512; }
+
+/* ---------- پرونده‌ی فردی ---------- */
+.gr3-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 8px; margin: -4px -2px 0; scroll-snap-type: x proximity; }
+.gr3-strip::-webkit-scrollbar { display: none; }
+.gr3-sv { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 0; border-radius: 16px; cursor: pointer; font: inherit; color: var(--p-ink-3); background: transparent; scroll-snap-align: center; transition: background .18s, transform .18s var(--p-spring); }
+.gr3-sv .n { font-size: 10.5px; font-weight: 800; max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr3-sv:hover { background: var(--p-canvas-2); } .gr3-sv:active { transform: scale(.94); }
+.gr3-sv.on { background: color-mix(in srgb, var(--a-Culture) 12%, var(--p-surface)); color: var(--p-ink); box-shadow: inset 0 0 0 1.5px var(--a-Culture); }
+.gr3-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.gr3-main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.gr3-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; align-items: start; }
+.gr3-area { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; overflow: hidden; background: var(--p-surface); border: 1px solid color-mix(in srgb, var(--ac) 22%, var(--p-line)); }
+.gr3-area::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 4px; background: var(--ac); }
+.gr3-ah { display: flex; align-items: center; gap: 10px; }
+.gr3-ae { flex: none; width: 38px; height: 38px; display: grid; place-items: center; font-size: 20px; border-radius: 12px; background: color-mix(in srgb, var(--ac) 14%, var(--p-surface)); }
+.gr3-at { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gr3-at b { font-size: 14px; font-weight: 900; color: var(--p-ink); } .gr3-at small { font-size: 11.5px; font-weight: 700; color: var(--ac); }
+.gr3-abar { display: flex; height: 7px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--ac) 14%, var(--p-canvas-2)); }
+.gr3-abar i { display: block; height: 100%; width: 0; transition: width .5s var(--p-e); }
+.gr3-abar .m { background: var(--ac); } .gr3-abar .p { background: color-mix(in srgb, var(--ac) 45%, transparent); }
+.gr3-sk-list { display: flex; flex-direction: column; gap: 8px; }
+.gr3-skill { display: flex; flex-direction: column; gap: 6px; padding: 9px; border-radius: 14px; background: var(--p-canvas-2); border: 1px solid transparent; transition: background .2s, border-color .2s; }
+.gr3-skill.l2 { background: color-mix(in srgb, var(--lv2) 9%, var(--p-surface)); border-color: color-mix(in srgb, var(--lv2) 30%, transparent); }
+.gr3-skill.l1 { background: color-mix(in srgb, var(--lv1) 8%, var(--p-surface)); border-color: color-mix(in srgb, var(--lv1) 26%, transparent); }
+.gr3-skill .gr3-seg { background: color-mix(in srgb, var(--p-ink) 6%, transparent); }
+.gr3-sl { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--p-ink); line-height: 1.6; }
+.gr3-ok { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; background: var(--lv2); opacity: 0; transform: scale(.4); }
+.gr3-ok svg { width: 11px; height: 11px; stroke-width: 3; }
+.gr3-skill.saved .gr3-ok { animation: gr3-ok 1.4s var(--p-e); }
+@keyframes gr3-ok { 0% { opacity: 0; transform: scale(.4); } 18% { opacity: 1; transform: scale(1.15); } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+
+/* ---------- ستونِ کناری ---------- */
+.gr3-side { position: sticky; top: 14px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; background: var(--p-surface); border: 1px solid var(--p-line); box-shadow: var(--p-sh-2); max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: thin; }
+.gr3-who { display: flex; align-items: center; gap: 10px; }
+.gr3-bigav { flex: none; display: inline-flex; }
+.gr3-wn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gr3-wn b { font-size: 15px; font-weight: 900; color: var(--p-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gr3-wn small { font-size: 11.5px; font-weight: 700; color: var(--p-ink-3); }
+.gr3-pn { display: flex; gap: 4px; }
+.gr3-nav { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; cursor: pointer; color: var(--p-ink-2); background: var(--p-canvas-2); border: 1px solid var(--p-line); transition: transform .16s var(--p-spring), background .16s; }
+.gr3-nav:hover:not(:disabled) { background: var(--p-line); } .gr3-nav:active:not(:disabled) { transform: scale(.9); } .gr3-nav:disabled { opacity: .35; cursor: default; }
+.gr3-radar { width: 100%; max-width: 270px; margin: 0 auto; }
+.gr3-radar svg { width: 100%; height: auto; }
+.gr3-radar .rg { fill: none; stroke: var(--p-line); stroke-width: 1; } .gr3-radar .ax { stroke: var(--p-line); stroke-width: 1; }
+.gr3-radar .pl { fill: color-mix(in srgb, var(--lv1) 22%, transparent); stroke: var(--lv1); stroke-width: 1.5; stroke-dasharray: 4 3; stroke-linejoin: round; }
+.gr3-radar .mt { fill: color-mix(in srgb, var(--lv2) 38%, transparent); stroke: var(--lv2); stroke-width: 2.2; stroke-linejoin: round; }
+.gr3-radar .dt { fill: var(--ac); stroke: var(--p-surface); stroke-width: 2; }
+.gr3-radar .lb { font-size: 17px; }
+.gr3-radar .mt, .gr3-radar .pl { transform-origin: 120px 120px; animation: gr3-grow .6s var(--p-e); }
+@keyframes gr3-grow { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.gr3-lcount { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.gr3-lcount li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; text-align: center; color: var(--lc); background: color-mix(in srgb, var(--lc) 10%, var(--p-surface)); }
+.gr3-lcount i { display: grid; place-items: center; } .gr3-lcount i svg { width: 20px; height: 20px; }
+.gr3-lcount b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.gr3-lcount span { font-size: 10px; font-weight: 800; color: var(--p-ink-3); line-height: 1.4; }
+.gr3-sidehint { margin: 0; text-align: center; font-size: 10.5px; color: var(--p-ink-3); }
+
+/* ---------- بلوک‌ها، ثبت، خطِ زمانی ---------- */
+.gr3-block { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 22px; background: var(--p-surface); border: 1px solid var(--p-line); min-width: 0; }
+.gr3-bh { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.gr3-bh b { font-size: 14px; font-weight: 900; color: var(--p-ink); } .gr3-bh span { font-size: 11px; font-weight: 700; color: var(--p-ink-3); }
+.gr3-ca { display: flex; flex-wrap: wrap; gap: 6px; }
+.gr3-cab { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 13px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; color: var(--p-ink-2); background: var(--p-canvas-2); border: 1px solid transparent; transition: background .16s, border-color .16s, transform .16s var(--p-spring); }
+.gr3-cab:active { transform: scale(.95); } .gr3-cab:hover { border-color: color-mix(in srgb, var(--ac) 50%, transparent); }
+.gr3-cab.on { background: color-mix(in srgb, var(--ac) 15%, var(--p-surface)); border-color: var(--ac); color: var(--ac); }
+.gr3-cd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.gr3-cd .l { font-size: 11.5px; font-weight: 800; color: var(--p-ink-3); margin-inline-end: 2px; }
+.gr3-dc { min-width: 46px; min-height: 36px; padding: 0 10px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--p-ink-2); background: var(--p-canvas-2); border: 1px solid transparent; transition: background .15s, color .15s; }
+.gr3-dc.on { background: var(--p-forest, #0E1D16); color: #fff; } html[data-theme="dark"] .gr3-dc.on { background: var(--a-Culture); color: #0F1512; }
+.gr3-cd input { width: 82px; height: 36px; padding: 0 10px; border-radius: 10px; font: inherit; font-size: 12px; color: var(--p-ink); background: var(--p-canvas-2); border: 1px solid transparent; outline: 0; }
+.gr3-cd input:focus { border-color: var(--a-Culture); background: var(--p-surface); }
+.gr3-ct { display: flex; flex-wrap: wrap; gap: 5px; }
+.gr3-t { min-height: 32px; padding: 0 11px; border-radius: 99px; cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 700; color: var(--p-ink-2); background: var(--p-surface); border: 1px solid var(--p-line); touch-action: manipulation; transition: border-color .15s, transform .15s var(--p-spring), background .15s; }
+.gr3-t::before { content: "+ "; color: var(--a-Culture); font-weight: 900; }
+.gr3-t:hover { border-color: var(--a-Culture); } .gr3-t:active { transform: scale(.95); background: var(--p-canvas-2); }
+.gr3-composer textarea { width: 100%; min-height: 64px; resize: vertical; padding: 10px 12px; border-radius: 14px; font: inherit; font-size: 13px; line-height: 1.9; color: var(--p-ink); background: var(--p-canvas-2); border: 1px solid transparent; outline: 0; transition: border-color .16s, background .16s; }
+.gr3-composer textarea:focus { background: var(--p-surface); border-color: var(--a-Culture); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-Culture) 16%, transparent); }
+.gr3-cs { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.gr3-talent { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 13px; border-radius: 13px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; color: var(--p-ink-3); background: var(--p-canvas-2); border: 1px solid transparent; transition: background .16s, color .16s, transform .16s var(--p-spring); }
+.gr3-talent.on { color: var(--lv1); background: color-mix(in srgb, var(--lv1) 14%, var(--p-surface)); border-color: var(--lv1); }
+.gr3-talent.on svg { fill: currentColor; animation: gr3-pop .36s var(--p-spring); }
+.gr3-talent:active { transform: scale(.95); }
+.gr3-submit { height: 46px; padding: 0 22px; display: inline-flex; align-items: center; gap: 8px; }
+.gr3 .btn:disabled { opacity: .5; cursor: default; }
+.gr3 .btn.busy::after { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: gr3-spin .7s linear infinite; }
+@keyframes gr3-spin { to { transform: rotate(360deg); } }
+
+.gr3-tl { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.gr3-node { position: relative; flex: none; width: 214px; display: flex; flex-direction: column; gap: 8px; padding-top: 44px; scroll-snap-align: start; }
+.gr3-node::before { content: ""; position: absolute; top: 19px; inset-inline: -12px; height: 2px; background: var(--p-line); }
+.gr3-node:first-child::before { inset-inline-start: 50%; }
+.gr3-pin { position: absolute; top: 0; inset-inline-start: 0; width: 40px; height: 40px; display: grid; place-items: center; font-size: 19px; border-radius: 50%; background: color-mix(in srgb, var(--ac) 16%, var(--p-surface)); border: 2px solid var(--ac); z-index: 1; }
+.gr3-pin i { position: absolute; inset-block-start: -6px; inset-inline-end: -6px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--lv1); }
+.gr3-pin i svg { width: 11px; height: 11px; fill: currentColor; }
+.gr3-node time { position: absolute; top: 12px; inset-inline-start: 50px; font-size: 11.5px; font-weight: 800; color: var(--p-ink-3); }
+.gr3-nc { padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ac) 7%, var(--p-surface)); border: 1px solid color-mix(in srgb, var(--ac) 22%, var(--p-line)); }
+.gr3-node.talent .gr3-nc { border-color: var(--lv1); }
+.gr3-nc b { display: block; font-size: 12px; font-weight: 800; color: var(--ac); }
+.gr3-nc p { margin: 4px 0 0; font-size: 12px; line-height: 1.8; color: var(--p-ink-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.gr3-node.fresh .gr3-nc { animation: gr3-fresh 1.2s var(--p-e); }
+@keyframes gr3-fresh { 0% { transform: translateY(8px) scale(.94); opacity: 0; box-shadow: 0 0 0 0 var(--ac); } 40% { opacity: 1; box-shadow: 0 0 0 6px color-mix(in srgb, var(--ac) 30%, transparent); } 100% { transform: none; box-shadow: 0 0 0 0 transparent; } }
+.gr3-tlempty { padding: 24px 8px; font-size: 12.5px; font-weight: 700; color: var(--p-ink-3); }
+
+/* ---------- بازگردانی / اسکلت / فوکوس ---------- */
+.gr3-dock { position: sticky; bottom: var(--g-dock-b); z-index: 6; display: flex; flex-direction: column; pointer-events: none; }
+.gr3-dock > * { pointer-events: auto; }
+.gr3-undo { align-self: center; display: flex; align-items: center; gap: 14px; max-width: 94%; padding: 9px 10px 9px 16px; border-radius: 14px; background: var(--p-ink, #1B2420); color: var(--p-surface, #fff); font-size: 12.5px; font-weight: 700; box-shadow: var(--p-sh-3); animation: gr3-rise .28s var(--p-spring); }
+.gr3-undo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr3-undo button { flex: none; height: 32px; padding: 0 12px; border-radius: 10px; border: 0; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 800; background: var(--p-honey-2, #E3AD45); color: #1B2420; }
+@keyframes gr3-rise { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.gr3-sk i { display: block; height: 14px; border-radius: 8px; background: linear-gradient(90deg, var(--p-canvas-2) 25%, var(--p-line) 50%, var(--p-canvas-2) 75%); background-size: 200% 100%; animation: gr3-shim 1.3s linear infinite; }
+.gr3-sk i + i { height: 44px; border-radius: 12px; margin-top: 8px; }
+.gr3-sk { pointer-events: none; } .gr3-hero.gr3-sk { box-shadow: none; background: var(--p-canvas-2); } .gr3-hero.gr3-sk i { width: 40%; height: 22px; }
+.gr3-skgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; } .gr3-skgrid .gr3-sk { padding: 14px; border-radius: 20px; border: 1px solid var(--p-line); }
+.gr3-node.gr3-sk { padding-top: 0; height: 90px; }
+@keyframes gr3-shim { to { background-position: -200% 0; } }
+.gr3 button:focus-visible, .gr3 input:focus-visible, .gr3 textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--p-sky, #3767B5) 55%, transparent); outline-offset: 2px; }
+
+/* ---------- دسکتاپِ پهن ---------- */
+@media (min-width: 1280px) { .gr3-layout { grid-template-columns: minmax(0, 1fr) 320px; } .gr3-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
+
+/* ---------- تبلت ---------- */
+@media (max-width: 960px) {
+  .gr3-layout { grid-template-columns: 1fr; }
+  .gr3-side { position: static; order: -1; max-height: none; overflow: visible; display: grid; grid-template-columns: minmax(150px, 190px) 1fr; gap: 10px 14px; align-items: center; padding: 12px; border-radius: 20px; }
+  .gr3-who { grid-column: 1 / -1; } .gr3-radar { grid-row: span 2; max-width: 190px; } .gr3-sidehint { display: none; }
+  .gr3-lcount { grid-template-columns: 1fr; } .gr3-lcount li { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 6px 10px; } .gr3-lcount b { font-size: 16px; } .gr3-lcount span { font-size: 11px; }
+  .gr3-sum { grid-template-columns: 1fr; } .gr3-sumnote { grid-column: 1; grid-row: auto; text-align: start; max-width: none; }
+}
+@media (max-width: 760px) {
+  /* ماتریس → کارت‌هایِ فشرده: نام در بالا، سلول‌ها در یک ردیف */
+  .gr3-mxh { display: none; }
+  .gr3-row { grid-template-columns: 1fr auto; gap: 10px 8px; padding: 10px; }
+  .gr3-rname { grid-column: 1; } .gr3-rmeta { grid-column: 2; grid-row: 1; flex-direction: row; gap: 8px; }
+  .gr3-cells { grid-column: 1 / -1; grid-row: 2; gap: 6px; }
+  .gr3-ce { display: block; text-align: center; } .gr3-cell { padding: 7px 4px; align-items: stretch; } .gr3-cf { font-size: 10.5px; }
+  .gr3-pl { display: block; } .gr3-pip { width: 46px; height: 46px; }
+  .gr3-mx.skillmode .gr3-row { grid-template-columns: 28px 1fr; } .gr3-mx.skillmode .gr3-rname { grid-column: 2; } .gr3-mx.skillmode .gr3-cells { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .gr3 { --g-dock-b: calc(78px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+  .gr3-hero { padding: 14px; border-radius: 20px; } .gr3-hero h2 { font-size: 18px; } .gr3-hero p { font-size: 12px; }
+  .gr3-heroside { width: 100%; flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  .gr3-tabs { flex: 1; grid-auto-flow: unset; grid-template-columns: 1fr 1fr; min-width: 220px; } .gr3-tab { padding: 0 8px; }
+  .gr3-modes { width: 100%; grid-template-columns: 1fr 1fr; } .gr3-mode { padding: 0 6px; }
+  .gr3-cards { grid-template-columns: 1fr; }
+  .gr3-lv { min-height: 44px; } .gr3-lv em { font-size: 11.5px; }
+  .gr3-side { grid-template-columns: 120px 1fr; } .gr3-radar { max-width: 130px; }
+  .gr3-bulkb { width: 100%; } .gr3-bb { flex: 1; justify-content: center; padding: 0 6px; } .gr3-bb span { font-size: 11px; }
+  .gr3-node { width: 190px; }
+  .gr3-t { min-height: 36px; } .gr3-dc { min-height: 40px; } .gr3-cab { min-height: 44px; }
+  .gr3-cs { flex-direction: column; align-items: stretch; } .gr3-talent { justify-content: center; } .gr3-submit { width: 100%; justify-content: center; }
+}
+@media (max-width: 380px) { .gr3-lv svg { display: none; } .gr3-sv { width: 58px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr3 *, .gr3 *::before, .gr3 *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

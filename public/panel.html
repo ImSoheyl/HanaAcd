@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>پنل مدیریت | آکادمی حانا</title>
+  <meta name="theme-color" content="#12201A">
+  <script src="/js/hana-theme.js?v=20260930"></script>
+  <link rel="stylesheet" href="/css/fonts.css?v=20260930">
+  <link rel="stylesheet" href="/css/main.css?v=20260930" />
+  <link rel="stylesheet" href="/css/panel.css?v=20260930" />
+  <link rel="stylesheet" href="/css/hana-panel-x.css?v=20261014" />
+  <link rel="stylesheet" href="/css/hana-nav.css?v=20261014" />
+  <link rel="stylesheet" href="/css/hana-sections.css?v=20260930" />
+  <link rel="stylesheet" href="/css/hana-jdate.css?v=20261017" />
+  <link rel="stylesheet" href="/css/hana-people.css?v=20261016" />
+  <link rel="stylesheet" href="/css/hana-extras.css?v=20261030" />
+  <link rel="stylesheet" href="/css/hana-finance.css?v=20260930" />
+  <link rel="stylesheet" href="/css/hana-messages.css?v=20261014" />
+  <link rel="stylesheet" href="/css/hana-safety.css?v=20261015" />
+  <link rel="stylesheet" href="/css/hana-consent.css?v=20261007" />
+  <link rel="stylesheet" href="/css/hana-panel-legacy-x.css?v=20260930" />
+  <link rel="stylesheet" href="/css/hana-dashboard.css?v=20260930e" />
+  <link rel="stylesheet" href="/css/hana-ui.css?v=20261015" />
+  <link rel="stylesheet" href="/css/hana-theme.css?v=20260930" />
+  <link rel="stylesheet" href="/css/hana-dark.css?v=20260930e" />
+  <link rel="stylesheet" href="/css/hana-modules.css?v=20260930" />
+  <link rel="stylesheet" href="/css/hana-pastel.css?v=20260930" />
+  <link rel="stylesheet" href="/css/hana-attendance.css?v=20261001" />
+  <link rel="stylesheet" href="/css/hana-dailyreport.css?v=20261002" />
+  <link rel="stylesheet" href="/css/hana-growth.css?v=20261003" />
+  <link rel="stylesheet" href="/css/hana-reports.css?v=20261004" />
+  <link rel="stylesheet" href="/css/hana-bridge.css?v=20261006" />
+  <link rel="stylesheet" href="/css/hana-album.css?v=20261012" />
+  <link rel="stylesheet" href="/css/hana-overview.css?v=20261013" />
+  <link rel="stylesheet" href="/css/hana-settings.css?v=20261014" />
+  <link rel="stylesheet" href="/css/hana-dash.css?v=20261017" />
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+  <link rel="icon" href="/images/favicon-32.png?v=3" type="image/png" sizes="32x32">
+  <link rel="icon" href="/images/favicon-96.png?v=3" type="image/png" sizes="96x96">
+  <link rel="shortcut icon" href="/favicon.ico?v=3">
+  <!-- iOS: وب‌اپِ تمام‌صفحه (Add to Home Screen) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="حاناکیدز">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=4">
+  <link rel="apple-touch-startup-image" href="/images/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)">
+  <link rel="apple-touch-startup-image" href="/images/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="/images/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)">
+</head>
+<body>
+
+  <!-- تا وقتی نشست تایید نشده، فقط این اسکلت نمایش داده می‌شود -->
+  <div class="boot-screen" id="bootScreen">
+    <div class="boot-mark"><img src="/images/logo-mark.png?v=3" alt="" width="64" height="64" decoding="async"></div>
+    <span>در حال بررسی ورود شما…</span>
+  </div>
+
+  <div id="panelRoot" class="hidden">
+    <div id="sidebarScrim"></div>
+    <div class="hp-app-shell">
+
+      <!-- ===================== سایدبار ===================== -->
+      <aside class="hn-side" id="sidebar" aria-label="منوی اصلی">
+        <div class="hn-brand">
+          <div class="hn-mark"><img src="/images/logo-mark.png?v=3" alt="حاناکیدز" width="44" height="44" decoding="async"></div>
+          <div class="hn-brand-txt">
+            <b>آکادمی حانا</b>
+            <small id="sbBrandSub">پنل مدیریت</small>
+          </div>
+          <button type="button" class="hn-close" id="sidebarCloseBtn" aria-label="بستن منو">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+          </button>
+        </div>
+
+        <button class="hn-profile" id="sbProfile" type="button" title="تنظیمات حساب">
+          <span class="hn-av" id="sbUserAvatar">ح</span>
+          <span class="hn-who">
+            <b id="sbUserName">—</b>
+            <span class="hn-role" id="sbUserRole">—</span>
+          </span>
+          <span class="hn-gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>
+        </button>
+
+        <div class="hn-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="navSearch" placeholder="جستجو در بخش‌ها…" autocomplete="off" aria-label="جستجو در منو" />
+          <kbd>/</kbd>
+        </div>
+
+        <nav class="hn-nav" id="sidebarNav"><!-- توسط panel.js پر می‌شود --></nav>
+
+        <div class="hn-foot">
+          <button class="hn-logout" id="logoutBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            خروج از حساب
+          </button>
+          <span class="hn-build" id="hnBuild" title="نسخه‌ی برنامه (با هر دیپلوی ۰٫۰۱ بالا می‌رود)">v…</span>
+        </div>
+      </aside>
+
+      <!-- ===================== ستون محتوا ===================== -->
+      <div class="main-col">
+        <header class="topbar">
+          <button type="button" class="topbar-burger" id="topbarBurger" aria-label="باز کردن منو" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="hp-topbar-title">
+            <h1 id="pageTitle">داشبورد</h1>
+            <p id="pageSubtitle">نمای کلی مجموعه</p>
+          </div>
+          <div class="topbar-spacer"></div>
+          <div class="topbar-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" placeholder="جستجو در بخش‌ها…" id="globalSearchInput" autocomplete="off" aria-label="جستجو در بخش‌های پنل" />
+          </div>
+          <button type="button" class="topbar-icon-btn" id="topbarBell" title="پیام‌ها و اعلان‌ها" aria-label="پیام‌ها و اعلان‌ها">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="dot" id="topbarBellDot" hidden></span>
+          </button>
+        </header>
+
+        <main class="view-wrap" id="view">
+          <div class="loading-block"><div class="spinner"></div> در حال بارگذاری…</div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ===================== نوارِ دسترسیِ سریع (فقط موبایل) ===================== -->
+    <!-- مثلِ اپلیکیشن‌های موبایل: چند میان‌بر پراستفاده + دکمه‌ی «بیشتر» برای باز کردنِ کاملِ منو -->
+    <nav class="hn-tabbar" id="hpTabbar" aria-label="دسترسی سریع"><!-- توسط panel.js پر می‌شود --></nav>
+  </div>
+
+  <div id="toastHost" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="modalHost"></div>
+
+  <script src="/js/hana-jalali.js?v=20261016"></script>
+  <script src="/js/hana-money.js?v=20261017"></script>
+  <script src="/js/panel-pdf.js?v=20260930"></script>
+  <script src="/js/panel.js?v=20261015a"></script>
+  <script src="/js/panel-ui.js?v=20260930"></script>
+  <script src="/js/panel-profile.js?v=20261013a"></script>
+  <script src="/js/panel-sitemedia.js?v=20261021"></script>
+  <script src="/js/panel-signature.js?v=20261013a"></script>
+  <script src="/js/panel-notify.js?v=20261013a"></script>
+  <script src="/js/panel-homefeedback.js?v=20261024"></script>
+  <script src="/js/panel-garden.js?v=20261028"></script>
+  <script src="/js/panel-people.js?v=20261023"></script>
+  <script src="/js/panel-roster.js?v=20260930"></script>
+  <script src="/js/panel-offline-attendance.js?v=20260930"></script>
+  <script src="/js/panel-attendance.js?v=20261001"></script>
+  <script src="/js/panel-dailyreport.js?v=20261032"></script>
+  <script src="/js/panel-growth.js?v=20261003"></script>
+  <script src="/js/panel-skillmap.js?v=20261019"></script>
+  <script src="/js/panel-reports.js?v=20261014"></script>
+  <script src="/js/panel-album.js?v=20261024"></script>
+  <script src="/js/panel-album-parent.js?v=20261005"></script>
+  <script src="/js/panel-finance.js?v=20260930b"></script>
+  <script src="/js/panel-finance2.js?v=20260930b"></script>
+  <script src="/js/panel-myfinance.js?v=20260930"></script>
+  <script src="/js/panel-mypayslip.js?v=20260930"></script>
+  <script src="/js/panel-push.js?v=20261014"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/panel-messages.js?v=20261014"></script>
+  <script src="/js/panel-safety-ui.js?v=20261015"></script>
+  <script src="/js/panel-pickup.js?v=20261016"></script>
+  <script src="/js/panel-incidents.js?v=20261015"></script>
+  <script src="/js/panel-messages-ann.js?v=20261006"></script>
+  <script src="/js/panel-messages-admin.js?v=20261006"></script>
+  <script src="/js/panel-consent.js?v=20261015"></script>
+  <script src="/js/panel-consent-studio.js?v=20261007"></script>
+  <script src="/js/panel-consent-parent.js?v=20261015"></script>
+  <script src="/js/panel-consent-admin.js?v=20261007"></script>
+  <script src="/js/panel-overview.js?v=20261013"></script>
+  <script src="/js/panel-manager.js?v=20261025"></script>
+  <script src="/js/panel-dashboard.js?v=20261017"></script>
+  <script src="/js/panel-dashboard-roles.js?v=20261017"></script>
+</body>
+</html>

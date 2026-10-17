@@ -1,0 +1,129 @@
+/* ==========================================================================
+   hana-theme.css — لایه‌ی توکن‌ها و تمِ تاریک
+   ---------------------------------------------------------------------------
+   معماریِ سه‌لایه:
+     ۱) اولیه (primitive)  : رنگ‌های خامِ برند (عسل، سیج، یاسی، مرجانی، آسمانی) — همان پالتِ قبلی
+     ۲) معنایی (semantic)  : --p-canvas / --p-surface / --p-ink / --p-line … (در hana-panel-x.css)
+     ۳) مؤلفه (component)  : متغیرهای هر کامپوننت که به لایه‌ی معنایی ارجاع می‌دهند
+   حالتِ تاریک فقط لایه‌ی معنایی را بازتعریف می‌کند؛ رنگِ برند و رنگمایه‌ها تغییر نمی‌کنند،
+   فقط روشنایی‌شان برای خوانایی روی سطحِ تیره تنظیم می‌شود.
+   فعال‌سازی: <html data-theme="dark">  (public/js/hana-theme.js — انتخابِ دستی در «تنظیمات»)
+   ========================================================================== */
+
+:root {
+  /* مقیاسِ شعاع — سلسله‌مراتب: کنترل < کارت < بخش */
+  --r-xs: 8px; --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 24px;
+  /* مقیاسِ فاصله (۴px) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  /* حرکت: کوتاه برای بازخورد، متوسط برای تغییرِ وضعیت */
+  --dur-1: 140ms; --dur-2: 240ms; --dur-3: 420ms;
+  --ease-out: cubic-bezier(.22,.94,.34,1);
+  /* حداکثر عرضِ محتوا — از ۴K به بعد هم خطوط خیلی کشیده نمی‌شوند */
+  --content-max: 1560px;
+  color-scheme: light;
+  /* رنگِ متنِ معنایی (خطا/موفق/هشدار/اطلاع) — در تیره روشن‌تر می‌شود */
+  --p-paper-2: #F3F6F4; --coral-light: #E9887A;
+  --ink-danger: #A63A2F; --ink-ok: #1F7A50; --ink-warn: #92660B; --ink-info: #4A5DC7; --line-danger: #F0B6B6;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ---- سطوح (نوترالِ کمی سبزگرا، هم‌خانواده با سیجِ برند) ---- */
+  --p-canvas:    #0F1512;
+  --p-canvas-2:  #171F1B;
+  --p-surface:   #151D19;
+  --p-surface-2: #1B2521;
+
+  --p-ink:   #E8EEEA;
+  --p-ink-2: #B7C2BB;
+  --p-ink-3: #8E9A93;
+  --p-line:  #26312B;
+  --p-line-2:#33413A;
+
+  --p-forest:  #E8EEEA;   /* در روشن «تیتر»ِ تیره بود؛ در تیره تیترِ روشن */
+  --p-forest-2:#16281F;
+
+  /* ---- رنگ‌های برند — نسخه‌ی متن/آیکون (روشن‌تر برای کنتراست روی سطحِ تیره) ---- */
+  --p-sage:   #5DBF8E;  --p-sage-2:  #6FD0A0;  --p-sage-soft:  #1A2D24;
+  --p-honey:  #E3AD45;  --p-honey-2: #EDBE62;  --p-honey-soft: #2E2716;
+  --p-coral:  #F08472;  --p-coral-soft: #34201C;
+  --p-lilac:  #A797E0;  --p-lilac-soft: #262039;
+  --p-sky:    #7EA8EC;  --p-sky-soft:   #1B2740;
+
+  /* نسخه‌ی «پر» (fill) — همان رنگِ اصلیِ برند برای دکمه‌ها/نشان‌ها که متنِ سفید رویشان می‌نشیند */
+  --p-sage-fill: #1F6B45;  --p-sage-2-fill: #287C4F;
+  --p-honey-fill: #9F6A0F; --p-honey-2-fill: #A06B10;
+  --p-coral-fill: #C4503D;
+
+  --p-sh-1: 0 1px 0 rgba(255,255,255,.02) inset, 0 1px 2px rgba(0,0,0,.4);
+  --p-sh-2: 0 10px 28px -12px rgba(0,0,0,.6);
+  --p-sh-3: 0 24px 56px -20px rgba(0,0,0,.7);
+
+  /* ---- لایه‌ی قدیمی main.css ---- */
+  --bg: #0F1512; --bg-warm: #131B17;
+  --surface: #151D19; --surface-2: #1B2521;
+  --ink: #E8EEEA; --ink-soft: #B7C2BB; --ink-faint: #8E9A93;
+  --border: #26312B; --border-strong: #33413A;
+  --primary: #93A2F0; --primary-dark: #A9B5F4; --primary-light: #B7C0F6; --primary-tint: #1E2340;
+  --primary-fill: #4A5DC7; --primary-dark-fill: #38449E;
+  --green: #5DBF8E; --green-tint: #1A2D24; --green-fill: #268A5F;
+  --gold: #E3AD45; --gold-dark: #EDBE62; --gold-tint: #2E2716; --gold-fill: #A9651F; --gold-dark-fill: #8F5416;
+  --coral: #F08472; --coral-tint: #34201C; --coral-fill: #C1483C;
+  --pink: #E08AAD; --pink-tint: #33202A; --pink-fill: #A24B6F;
+  --lavender: #A797E0; --lavender-tint: #262039; --lavender-fill: #6B4E9E;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-sm: 0 3px 10px -3px rgba(0,0,0,.5);
+  --shadow-md: 0 14px 32px -14px rgba(0,0,0,.6);
+  --shadow-lg: 0 30px 64px -24px rgba(0,0,0,.7);
+
+  /* ---- hana-sections.css (پیشوند hs-) ---- */
+  --hs-sage: #5DBF8E;   --hs-sage-soft: #1A2D24;
+  --hs-honey: #E3AD45;  --hs-honey-soft: #2E2716;
+  --hs-coral: #F08472;  --hs-coral-soft: #34201C;
+  --hs-sky: #7EA8EC;    --hs-sky-soft: #1B2740;
+  --hs-lilac: #A797E0;  --hs-lilac-soft: #262039;
+  --hs-gray: #A0A8A3;   --hs-gray-soft: #1E2622;
+  --hs-line: #26312B; --hs-ink: #E8EEEA; --hs-ink-2: #B7C2BB; --hs-ink-3: #8E9A93;
+  --hs-sage-fill: #2F7A57; --hs-honey-fill: #B57A14; --hs-coral-fill: #C4503D;
+
+  --p-paper-2: #171F1B;
+  --ink-danger: #F08472; --ink-ok: #5DBF8E; --ink-warn: #E3AD45; --ink-info: #93A2F0; --line-danger: #6B3A33;
+}
+
+/* ---- عناصرِ پایه‌ای که فقط با توکن درست نمی‌شوند ---- */
+html[data-theme="dark"] body { background: var(--p-canvas); color: var(--p-ink); }
+html[data-theme="dark"] ::selection { background: rgba(93,191,142,.35); color: #fff; }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: var(--p-surface-2); color: var(--p-ink); border-color: var(--p-line-2);
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: var(--p-ink-3); }
+html[data-theme="dark"] input:-webkit-autofill {
+  -webkit-text-fill-color: var(--p-ink); box-shadow: 0 0 0 40px var(--p-surface-2) inset;
+}
+html[data-theme="dark"] option { background: var(--p-surface-2); color: var(--p-ink); }
+html[data-theme="dark"] hr { border-color: var(--p-line); }
+html[data-theme="dark"] img { filter: brightness(.94); }           /* عکس‌های کاربر چشم را نزنند */
+html[data-theme="dark"] img[src$=".svg"] { filter: none; }
+html[data-theme="dark"] { scrollbar-color: #33413A transparent; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #33413A; border-radius: 99px; }
+html[data-theme="dark"] .hx-donut circle:first-child { stroke: var(--p-canvas-2); }
+
+/* ---- احترام به «کاهش حرکت» ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---- کارتِ انتخابِ ظاهر در «تنظیمات» ---- */
+.th-seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: var(--r-md); background: var(--p-canvas-2); border: 1px solid var(--p-line); }
+.th-seg button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--p-ink-2); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.th-seg button svg { width: 16px; height: 16px; }
+.th-seg button[aria-pressed="true"] { background: var(--p-surface); color: var(--p-ink); box-shadow: var(--p-sh-1); }
+.th-seg button:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }

@@ -1,0 +1,176 @@
+/* ==========================================================================
+   hana-overview.css — «نمای کلی» (چهار نقش)
+   فقط توکن‌های var(--p-*) → حالتِ تاریک خودکار. spacing بر پایه‌ی ۴/۸pt. RTL-native (logical properties).
+   ریسپانسیو با container query روی .ov: موبایل ۱ ستون ← تبلت ۲ ← دسکتاپ ۳/۴ ستون.
+   ========================================================================== */
+.ov { container-type: inline-size; container-name: ov; display: grid; gap: 16px; --ov-r: 16px; --ov-ease: cubic-bezier(.22, 1, .36, 1); }
+.ov * { box-sizing: border-box; }
+.ov button { font-family: inherit; }
+.ov svg { flex: none; }
+
+/* ورودِ پلکانیِ ملایم (فقط opacity+translate؛ GPU-friendly) */
+@keyframes ovIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ovSk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.ov-head, .ov-card, .ov-kpi, .ov-sugg { animation: ovIn 420ms var(--ov-ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+
+/* ---------- هدر هوشمند ---------- */
+.ov-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 20px 24px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--p-sage-soft), var(--p-surface) 60%); border: 1px solid var(--p-line); }
+.ov-head-txt { flex: 1 1 300px; min-width: 0; }
+.ov-date { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--p-ink-3); }
+.ov-date i { width: 6px; height: 6px; border-radius: 50%; background: var(--p-honey); }
+.ov-head h2 { margin: 4px 0; font-size: clamp(20px, 2.6cqi, 26px); font-weight: 800; line-height: 1.4; letter-spacing: -.015em; color: var(--p-ink); }
+.ov-head h2 em { font-style: normal; color: var(--p-sage); }
+.ov-head p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--p-ink-2); max-width: 60ch; }
+.ov-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 28px; }
+.ov-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--p-surface); border: 1px solid var(--p-line); color: var(--p-ink-2); animation: ovIn 300ms var(--ov-ease) both; }
+.ov-chip.ok { color: var(--p-sage); background: var(--p-sage-soft); border-color: transparent; }
+.ov-chip.warn { color: var(--p-honey); background: var(--p-honey-soft); border-color: transparent; }
+.ov-chip.info { color: var(--p-sky); background: var(--p-sky-soft); border-color: transparent; }
+
+.ov-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 0 1 auto; }
+.ov-act { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 12px; cursor: pointer;
+  background: var(--p-surface); border: 1px solid var(--p-line); color: var(--p-ink); font-size: 13px; font-weight: 600;
+  transition: transform 180ms var(--ov-ease), border-color 180ms, background 180ms; }
+.ov-act svg { width: 18px; height: 18px; color: var(--p-sage); }
+.ov-act:hover { border-color: var(--p-sage); background: var(--p-sage-soft); }
+.ov-act:active { transform: scale(.97); }
+
+/* ---------- KPI ---------- */
+.ov-kpis { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ov-kpi { position: relative; display: flex; flex-direction: column; gap: 4px; text-align: start; padding: 16px; min-height: 112px;
+  border-radius: var(--ov-r); background: var(--p-surface); border: 1px solid var(--p-line); color: var(--p-ink); font: inherit;
+  transition: transform 200ms var(--ov-ease), border-color 200ms; }
+.ov-kpi.is-link { cursor: pointer; }
+.ov-kpi.is-link:hover { border-color: var(--kc); transform: translateY(-2px); }
+.ov-kpi.is-link:active { transform: scale(.98); }
+.ov-kpi.t-sage { --kc: var(--p-sage); --ks: var(--p-sage-soft); } .ov-kpi.t-honey { --kc: var(--p-honey); --ks: var(--p-honey-soft); }
+.ov-kpi.t-coral { --kc: var(--p-coral); --ks: var(--p-coral-soft); } .ov-kpi.t-lilac { --kc: var(--p-lilac); --ks: var(--p-lilac-soft); }
+.ov-kpi.t-sky { --kc: var(--p-sky); --ks: var(--p-sky-soft); }
+.ov-kpi-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--ks); color: var(--kc); margin-bottom: 4px; }
+.ov-kpi-ic svg { width: 18px; height: 18px; }
+.ov-kpi-v { font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ov-kpi-v.sm { font-size: 17px; line-height: 1.5; }
+.ov-kpi-l { font-size: 12px; font-weight: 600; color: var(--p-ink-2); }
+.ov-kpi-h { font-size: 11px; color: var(--p-ink-3); }
+.ov-bar { height: 6px; border-radius: 99px; background: var(--p-line); overflow: hidden; margin-top: auto; }
+.ov-bar.lg { height: 8px; margin-top: 8px; }
+.ov-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--kc, var(--p-sage)); transition: width 900ms var(--ov-ease); }
+.ov-kpi .ov-bar { margin-top: 8px; }
+
+/* ---------- Bento ---------- */
+.ov-bento { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.ov-card { display: flex; flex-direction: column; min-width: 0; border-radius: var(--ov-r); background: var(--p-surface); border: 1px solid var(--p-line); overflow: hidden; }
+.ov-card-h { display: flex; align-items: center; gap: 12px; padding: 16px 16px 12px; }
+.ov-card-h.t-sage { --kc: var(--p-sage); --ks: var(--p-sage-soft); } .ov-card-h.t-honey { --kc: var(--p-honey); --ks: var(--p-honey-soft); }
+.ov-card-h.t-coral { --kc: var(--p-coral); --ks: var(--p-coral-soft); } .ov-card-h.t-lilac { --kc: var(--p-lilac); --ks: var(--p-lilac-soft); }
+.ov-card-h.t-sky { --kc: var(--p-sky); --ks: var(--p-sky-soft); }
+.ov-card-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--ks); color: var(--kc); }
+.ov-card-ic svg { width: 20px; height: 20px; }
+.ov-card-t { flex: 1; min-width: 0; }
+.ov-card-t h3 { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--p-ink); }
+.ov-card-t p { margin: 0; font-size: 12px; color: var(--p-ink-3); }
+.ov-card-b { padding: 4px 16px 16px; flex: 1; }
+.ov-card-b.flush { padding: 0 0 8px; }
+.ov-link { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 10px; background: none;
+  font-size: 12px; font-weight: 700; color: var(--p-sage); cursor: pointer; transition: background 160ms; }
+.ov-link:hover { background: var(--p-sage-soft); }
+.ov-link svg { width: 14px; height: 14px; }
+
+/* ---------- ردیف‌ها / pill ---------- */
+.ov-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 52px; transition: background 150ms; }
+.ov-row + .ov-row { border-block-start: 1px solid var(--p-line); }
+.ov-row:hover { background: var(--p-surface-2); }
+.ov-row.t-sage { --kc: var(--p-sage); --ks: var(--p-sage-soft); } .ov-row.t-honey { --kc: var(--p-honey); --ks: var(--p-honey-soft); }
+.ov-row.t-coral { --kc: var(--p-coral); --ks: var(--p-coral-soft); } .ov-row.t-lilac { --kc: var(--p-lilac); --ks: var(--p-lilac-soft); }
+.ov-row-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--ks, var(--p-sage-soft)); color: var(--kc, var(--p-sage)); }
+.ov-row-ic svg { width: 18px; height: 18px; }
+.ov-row-t { flex: 1; min-width: 0; display: grid; }
+.ov-row-t b { font-size: 13px; font-weight: 600; color: var(--p-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-row-t small { font-size: 12px; color: var(--p-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-row-e { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.ov-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 99px; font-size: 11px; font-weight: 700; background: var(--p-sage-soft); color: var(--p-sage); white-space: nowrap; }
+.ov-pill.bad { background: var(--p-coral-soft); color: var(--p-coral); } .ov-pill.warn { background: var(--p-honey-soft); color: var(--p-honey); }
+.ov-pill.ok { background: var(--p-sage-soft); color: var(--p-sage); }
+.ov-av { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: var(--p-sage-soft); color: var(--p-sage); font-size: 13px; font-weight: 700; flex: none; }
+.ov-av img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- نمودارهای سبک ---------- */
+.ov-bars { display: grid; gap: 12px; padding-block-start: 4px; }
+.ov-bar-row { display: grid; grid-template-columns: minmax(64px, 28%) 1fr 32px; align-items: center; gap: 12px; font-size: 12px; color: var(--p-ink-2); }
+.ov-bar-row .ov-bar { margin: 0; height: 10px; } .ov-bar-row b { text-align: end; color: var(--p-ink); font-variant-numeric: tabular-nums; }
+.ov-fin { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ov-fin-i { --kc: var(--p-sage); display: grid; gap: 4px; } .ov-fin-i.t-coral { --kc: var(--p-coral); } .ov-fin-i.t-sky { --kc: var(--p-sky); }
+.ov-fin-i small { font-size: 12px; color: var(--p-ink-3); } .ov-fin-i b { font-size: 15px; font-weight: 800; color: var(--p-ink); }
+.ov-meter { display: grid; margin-block-start: 16px; padding-block-start: 16px; border-block-start: 1px dashed var(--p-line); }
+.ov-meter > div:first-child { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--p-ink-2); } .ov-meter b { font-size: 18px; color: var(--p-ink); }
+.ov-today { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ov-today b { display: block; font-size: 24px; font-weight: 800; } .ov-today small { font-size: 12px; color: var(--p-ink-3); }
+
+/* ---------- ولی ---------- */
+.ov-kids { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 2px; }
+.ov-kid { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px 4px 8px; border-radius: 99px; background: var(--p-surface); border: 1px solid var(--p-line);
+  font-size: 13px; font-weight: 600; color: var(--p-ink-2); cursor: pointer; white-space: nowrap; transition: all 180ms var(--ov-ease); }
+.ov-kid.on { background: var(--p-sage); border-color: var(--p-sage); color: #fff; } .ov-kid .ov-av { width: 32px; height: 32px; }
+.ov-child { display: flex; align-items: center; gap: 12px; padding: 4px 4px 0; } .ov-child .ov-av { width: 52px; height: 52px; font-size: 16px; }
+.ov-child h3 { margin: 0; font-size: 17px; } .ov-child small { color: var(--p-ink-3); font-size: 12px; } .ov-child > div { flex: 1; min-width: 0; }
+.ov-call { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--p-sage-soft); color: var(--p-sage); }
+.ov-daily { display: flex; align-items: center; gap: 16px; } .ov-mood { font-size: 44px; line-height: 1; } .ov-daily h4 { margin: 0; font-size: 18px; } .ov-daily small { color: var(--p-ink-3); }
+.ov-card-b p { margin: 12px 0 0; font-size: 13px; line-height: 1.9; color: var(--p-ink-2); } .ov-card-b p b { color: var(--p-ink); }
+.ov-moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ov-m { display: grid; justify-items: center; gap: 4px; min-height: 64px; padding: 8px 2px; border-radius: 14px; border: 1px solid var(--p-line); background: var(--p-surface-2); cursor: pointer; color: var(--p-ink-2);
+  transition: transform 180ms var(--ov-ease), background 180ms, border-color 180ms; }
+.ov-m span { font-size: 24px; line-height: 1; } .ov-m small { font-size: 10px; font-weight: 600; }
+.ov-m:hover { transform: translateY(-2px); } .ov-m:active { transform: scale(.94); } .ov-m.on { background: var(--p-sage-soft); border-color: var(--p-sage); color: var(--p-sage); }
+.ov-fine { font-size: 11px !important; color: var(--p-ink-3) !important; margin-block-start: 12px !important; }
+.ov-heat { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; } .ov-heat i { aspect-ratio: 1; border-radius: 4px; background: var(--p-line); }
+.ov-heat i.p, .ov-legend i.p { background: var(--p-sage); } .ov-heat i.e, .ov-legend i.e { background: var(--p-honey); } .ov-heat i.a, .ov-legend i.a { background: var(--p-coral); }
+.ov-legend { display: flex; gap: 16px; margin-block-start: 12px; font-size: 11px; color: var(--p-ink-3); } .ov-legend span { display: inline-flex; align-items: center; gap: 6px; } .ov-legend i { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ---------- مربی: میان‌برها ---------- */
+.ov-qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ov-q { display: grid; justify-items: start; gap: 8px; min-height: 72px; padding: 12px; border-radius: 14px; border: 1px solid var(--p-line); background: var(--p-surface-2); color: var(--p-ink); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: transform 180ms var(--ov-ease), border-color 180ms; }
+.ov-q svg { width: 22px; height: 22px; color: var(--p-lilac); } .ov-q:hover { border-color: var(--p-lilac); transform: translateY(-2px); } .ov-q:active { transform: scale(.97); }
+
+/* ---------- پیشنهادهای هوشمند ---------- */
+.ov-sugg h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; color: var(--p-ink); } .ov-sugg h3 svg { width: 18px; height: 18px; color: var(--p-honey); }
+.ov-sugg-list { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.ov-sg { --kc: var(--p-sage); display: grid; gap: 4px; text-align: start; padding: 16px; border-radius: 14px; background: var(--p-surface); border: 1px solid var(--p-line); border-inline-start: 4px solid var(--kc);
+  cursor: pointer; font: inherit; color: var(--p-ink); transition: transform 180ms var(--ov-ease), background 180ms; }
+.ov-sg.t-coral { --kc: var(--p-coral); } .ov-sg.t-honey { --kc: #8E6318; } html[data-theme="dark"] .ov-sg.t-honey { --kc: var(--p-honey); } .ov-sg.t-lilac { --kc: var(--p-lilac); } .ov-sg.t-sky { --kc: var(--p-sky); }
+.ov-sg b { font-size: 13px; } .ov-sg small { font-size: 12px; color: var(--p-ink-3); line-height: 1.7; }
+.ov-sg span { display: inline-flex; align-items: center; gap: 4px; margin-block-start: 4px; font-size: 12px; font-weight: 700; color: var(--kc); } .ov-sg span svg { width: 14px; height: 14px; }
+.ov-sg:hover { background: var(--p-surface-2); transform: translateY(-2px); } .ov-sg:active { transform: scale(.98); }
+
+/* ---------- Empty / Skeleton ---------- */
+.ov-empty { display: grid; justify-items: center; gap: 4px; padding: 24px 16px; text-align: center; color: var(--p-ink-3); }
+.ov-empty > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--p-sage-soft); color: var(--p-sage); margin-block-end: 8px; }
+.ov-empty b { font-size: 13px; color: var(--p-ink); } .ov-empty small { font-size: 12px; max-width: 30ch; line-height: 1.7; }
+.ov-sk { height: 44px; border-radius: 12px; margin-block-end: 8px; background: linear-gradient(90deg, var(--p-line) 25%, var(--p-surface-2) 50%, var(--p-line) 75%); background-size: 200% 100%; animation: ovSk 1.3s linear infinite; }
+.ov-skel-page { display: grid; gap: 12px; }
+
+/* ---------- Focus (a11y) ---------- */
+.ov button:focus-visible, .ov a:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }
+
+/* ---------- ریسپانسیو (container queries) ---------- */
+@container ov (min-width: 640px) {
+  .ov-kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ov-kpis-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ov-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-bento .ov-w2 { grid-column: span 2; }
+  .ov-sugg-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-actions { grid-template-columns: repeat(4, auto); }
+}
+@container ov (min-width: 1100px) {
+  .ov-kpis-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ov-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ov-bento .ov-r2 { grid-row: span 2; }
+  .ov-sugg-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container ov (max-width: 480px) {
+  .ov-head { padding: 16px; } .ov-actions { width: 100%; } .ov-act { justify-content: center; padding: 0 8px; }
+  .ov-fin { grid-template-columns: 1fr; } .ov-fin-i { grid-template-columns: 1fr auto; align-items: center; } .ov-fin-i .ov-bar { grid-column: 1 / -1; }
+}
+.ov-span-all { grid-column: 1 / -1; }
+
+/* ---------- حرکتِ کاهش‌یافته ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ov *, .ov-head, .ov-card, .ov-kpi, .ov-sugg { animation: none !important; transition: none !important; }
+}

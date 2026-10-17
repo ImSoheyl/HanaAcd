@@ -1,0 +1,26 @@
+/* انتخاب‌گرِ تاریخِ شمسی */
+input.hj-input { cursor: pointer; text-align: right; direction: ltr; unicode-bidi: plaintext; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238B948E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 12px center; padding-inline-start: 38px !important; }
+.hj-pop { position: fixed; z-index: 100000; width: 288px; padding: 12px; background: #fff; border: 1px solid #E5EAE6; border-radius: 20px; box-shadow: 0 24px 48px -16px rgba(18, 32, 26, .35), 0 2px 6px rgba(18, 32, 26, .08); font-family: inherit; animation: hjIn .18s cubic-bezier(.22, .94, .34, 1); }
+@keyframes hjIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.hj-pop.sheet { left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; border-radius: 24px; padding: 16px; }
+.hj-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.hj-title { flex: 1; display: flex; gap: 6px; justify-content: center; }
+.hj-title select { border: 0; background: #F4EFE3; border-radius: 10px; padding: 6px 8px; font: 800 13px inherit; color: #1B2420; cursor: pointer; }
+.hj-nav { width: 34px; height: 34px; border: 0; border-radius: 11px; background: #F4EFE3; font-size: 20px; line-height: 1; cursor: pointer; color: #1B2420; }
+.hj-nav:hover { background: #E9DFC6; }
+.hj-week, .hj-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.hj-week span { font-size: 11px; font-weight: 800; color: var(--p-ink-3, #5E6A63); padding: 4px 0; }
+.hj-week .fri, .hj-d.fri { color: #AC4534; }
+.hj-d { height: 36px; border: 0; border-radius: 12px; background: none; font: 700 13px inherit; cursor: pointer; color: #1B2420; }
+.hj-d:hover { background: #F4EFE3; }
+.hj-d.today { box-shadow: inset 0 0 0 1.5px #B57A14; }
+.hj-d.sel { background: #12201A; color: #fff; box-shadow: none; }
+.hj-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #E5EAE6; }
+.hj-foot button { border: 0; background: none; font: 800 12.5px inherit; color: #2E7654; cursor: pointer; padding: 6px 8px; border-radius: 10px; }
+.hj-foot .hj-clear { color: var(--p-ink-3, #5E6A63); }
+.hj-foot button:hover { background: #F4EFE3; }
+
+/* انتخاب‌گرِ روز/ماه/سال */
+.hj-sel { display: grid; grid-template-columns: 1fr 1.5fr 1.2fr; gap: 8px; }
+.hj-sel select { min-width: 0; min-height: 44px; font-size: 15px; }
+input.hm-input { direction: ltr; text-align: start; font-variant-numeric: tabular-nums; letter-spacing: .02em; }

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>آکادمی حانا | پیش‌دبستانی حاناکیدز</title>
+  <meta name="description" content="پیش‌دبستانی حاناکیدز — رویکرد مونته‌سوری و استعدادمحور، همراه با پرتال شفافِ خانواده: گزارش روزانه، حضور و غیاب، پرونده‌ی رشد و مدیریت مالی.">
+  <meta name="theme-color" content="#0B2219">
+  <meta name="color-scheme" content="light">
+  <script src="/js/hana-theme.js?v=20261013"></script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+  <link rel="icon" href="/images/favicon-32.png?v=3" type="image/png" sizes="32x32">
+  <link rel="icon" href="/images/favicon-96.png?v=3" type="image/png" sizes="96x96">
+  <link rel="shortcut icon" href="/favicon.ico?v=3">
+  <!-- iOS: وب‌اپِ تمام‌صفحه (Add to Home Screen) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="حاناکیدز">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=4">
+  <link rel="apple-touch-startup-image" href="/images/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)">
+  <link rel="apple-touch-startup-image" href="/images/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="/images/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="preload" href="/fonts/vazir-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/fonts.css?v=20261012">
+  <link rel="stylesheet" href="/css/hana-landing.css?v=20261013a">
+  <link rel="stylesheet" href="/css/hana-app.css?v=20261014">
+</head>
+<body>
+<a class="x-skip" href="#day" data-onclick="scrollToSection('day');return false;">پرش به محتوا</a>
+<div class="x-progress" id="xProgress" aria-hidden="true"></div>
+
+<main id="landingView">
+  <div class="x-atmos" aria-hidden="true"></div>
+
+  <!-- ============ ۱. هدر چسبان (شیشه‌ای هنگام اسکرول) ============ -->
+  <header class="x-nav" id="xNav">
+    <div class="x-nav-inner">
+      <a class="x-brand" href="#top" data-onclick="scrollToSection('top');return false;" aria-label="آکادمی حانا — بالای صفحه">
+        <img class="x-logo" src="/images/logo-mark.png" alt="" width="42" height="42" decoding="async">
+        <span class="x-brand-txt"><b>آکادمی حانا</b><small>حاناکیدز</small></span>
+      </a>
+      <nav class="x-nav-links" id="xNavLinks" aria-label="ناوبری اصلی">
+        <a href="#app" data-sec="app">اپلیکیشن</a>
+        <a href="#approach" data-sec="approach">رویکرد ما</a>
+        <a href="#day" data-sec="day">یک روز</a>
+        <a href="#gallery" data-sec="gallery">گالری</a>
+        <a href="#news" data-sec="news">اخبار</a>
+        <a href="#teachers" data-sec="teachers">مربیان</a>
+        <a href="#enroll-info" data-sec="enroll-info">ثبت‌نام</a>
+        <a href="#contact" data-sec="contact">تماس</a>
+      </nav>
+      <div class="x-nav-cta">
+        <button class="x-btn x-btn-ghost" type="button" data-onclick="openLogin()">ورود به پنل</button>
+        <button class="x-btn x-btn-primary x-nav-reg" type="button" data-magnetic data-onclick="openEnroll()">ثبت‌نام فرزندم</button>
+        <button class="x-btn x-btn-primary x-nav-login-m" type="button" data-onclick="openLogin()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.4"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>ورود به پنل</button>
+        <button class="x-burger" type="button" data-onclick="toggleLandingMenu(true)" aria-label="باز کردن منو" aria-expanded="false" aria-controls="landingMobileMenu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- منوی موبایل تمام‌صفحه -->
+  <div class="x-mobile" id="landingMobileMenu" role="dialog" aria-modal="true" aria-label="منوی اصلی">
+    <div class="x-mobile-top">
+      <span class="x-brand"><img class="x-logo" src="/images/logo-mark.png" alt="" width="42" height="42" decoding="async"><span class="x-brand-txt"><b>آکادمی حانا</b><small>حاناکیدز</small></span></span>
+      <button class="x-mobile-close" type="button" data-onclick="toggleLandingMenu(false)" aria-label="بستن منو">✕</button>
+    </div>
+    <a href="#app" data-go="app">دانلود اپلیکیشن <span aria-hidden="true">↙</span></a>
+    <a href="#approach" data-go="approach">رویکرد ما <span aria-hidden="true">↙</span></a>
+    <a href="#day" data-go="day">یک روز در حاناکیدز <span aria-hidden="true">↙</span></a>
+    <a href="#news" data-go="news">اخبار و اطلاعیه‌ها <span aria-hidden="true">↙</span></a>
+    <a href="#teachers" data-go="teachers">مربیان <span aria-hidden="true">↙</span></a>
+    <a href="#enroll-info" data-go="enroll-info">مسیر ثبت‌نام <span aria-hidden="true">↙</span></a>
+    <a href="#contact" data-go="contact">تماس با ما <span aria-hidden="true">↙</span></a>
+    <div class="x-mobile-cta">
+      <button class="x-btn x-btn-primary x-btn-lg" type="button" data-onclick="toggleLandingMenu(false); openEnroll();">ثبت‌نام فرزندم</button>
+      <button class="x-btn x-btn-ghost x-btn-lg" type="button" style="color:#fff;border-color:rgba(255,255,255,.3)" data-onclick="toggleLandingMenu(false); openLogin();">ورود به پنل شخصی</button>
+    </div>
+  </div>
+
+  <!-- ============ ۲. هیرو ============ -->
+  <section class="x-sec x-hero" id="top" aria-labelledby="heroTitle">
+    <div class="x-wrap x-hero-grid">
+      <div class="x-hero-copy">
+        <span class="x-eyebrow" data-x-reveal><i></i>سال تحصیلی <span class="x-num">۱۴۰۵</span>–<span class="x-num">۱۴۰۶</span><b class="x-sep" aria-hidden="true"></b>ثبت‌نام باز است</span>
+        <!-- kinetic type: جاوااسکریپت کلمه‌ها را می‌شکند؛ بدون JS متن عادی دیده می‌شود -->
+        <h1 id="heroTitle" class="x-kin" data-kin>هر روز، یک برگه از پرونده‌ی <em>فرزندتان</em> برایتان می‌نویسیم</h1>
+        <p class="x-lede" data-x-reveal style="--x-d:420ms">این شعار نیست؛ نمونه‌ی واقعیِ همان برگه‌ای‌ست که هر عصر برای خانواده‌ی هر دانش‌آموزِ حاناکیدز ثبت و ارسال می‌شود — از فعالیت‌ها و خلق‌وخو تا اولین قصه‌ای که برای دوستانش تعریف کرد.</p>
+        <div class="x-hero-cta" data-x-reveal style="--x-d:520ms">
+          <button class="x-btn x-btn-primary x-btn-lg" type="button" data-magnetic data-onclick="openEnroll()">ثبت‌نام فرزندم <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+          <button class="x-btn x-btn-ghost x-btn-lg" type="button" data-magnetic data-onclick="openLogin()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.4"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+            ورود به پنل شخصی
+          </button>
+        </div>
+        <!-- فقط اعدادِ واقعیِ دیتابیس؛ تا پاسخِ API نرسد (یا داده‌ی کافی نباشد) هیچ عددی نشان داده نمی‌شود -->
+        <div class="x-stats" id="xStats" hidden>
+          <div class="x-stat" data-key="families" hidden><b class="x-num">۰</b><span>خانواده‌ی همراه</span></div>
+          <div class="x-stat" data-key="teachers" hidden><b class="x-num">۰</b><span>مربیِ فعال</span></div>
+          <div class="x-stat" data-key="attendance" hidden><b class="x-num">۰</b><span>میانگین حضور در ۳۰ روز اخیر</span></div>
+        </div>
+      </div>
+
+      <div class="x-stage" data-x-reveal="left" style="--x-d:200ms">
+        <span class="x-blob x-blob-1" aria-hidden="true"></span><span class="x-blob x-blob-2" aria-hidden="true"></span>
+        <div class="x-hero-photo-wrap">
+          <div class="x-hero-photo" data-tilt data-tilt-max="6"><img src="/images/hero-photo.jpg" alt="لحظه‌ای از کلاس حاناکیدز" fetchpriority="high" decoding="async"></div>
+        </div>
+
+        <!-- کارت‌ها روی عکس نمی‌نشینند؛ در یک «داک» زیر عکس قرار می‌گیرند -->
+        <div class="x-dock">
+        <!-- کارت داشبوردی (داده‌ی نمونه) -->
+        <aside class="x-dash" data-tilt data-tilt-max="10" aria-label="نمونه‌ی کارت داشبورد والدین">
+          <div class="x-dash-title"><span>پنل خانواده</span><span class="x-live"><i></i>امروز</span></div>
+          <div class="x-dash-top">
+            <div class="x-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26"/></svg><b class="x-num">۹۶٪</b></div>
+            <div><small>حضور امروز</small><strong class="x-num">۴۸ از ۵۰ کودک</strong></div>
+          </div>
+          <ul class="x-dash-list">
+            <li><span>فعالیت ثبت‌شده</span><b class="x-num">۱۲</b></li>
+            <li><span>پیام جدید از مربی</span><b class="x-num">۲</b></li>
+          </ul>
+          <span class="x-sample-tag">داده‌ی نمونه</span>
+        </aside>
+
+        <article class="x-ledger" data-tilt data-tilt-max="8">
+          <div class="x-ledger-head">
+            <div class="av" aria-hidden="true">ه</div>
+            <div class="x-ledger-who"><b>نمونه‌ی گزارشِ روزانه</b><small>یک روزِ عادی · کلاس شکوفه</small></div>
+            <div class="x-stamp" aria-hidden="true">🙂</div>
+          </div>
+          <div class="x-ledger-body">
+            <div class="x-row"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>در کارگاه مهارت با تمرکز و علاقه کار کرد</div>
+            <div class="x-row"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>فعالیت خلاقیت: نقاشی با آبرنگ</div>
+            <div class="x-row"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>مشارکت فعال در بازی گروهی</div>
+            <p class="x-note">امروز اولین‌بار جلوی بچه‌ها داستان تعریف کرد — خیلی مشتاق بود 🌱</p>
+          </div>
+        </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ۳. نوار ارزش‌ها ============ -->
+  <div class="x-ribbon" aria-hidden="true"><div class="x-ribbon-track" id="xRibbon"></div></div>
+
+
+  <!-- ============ ۳ب. دانلود اپلیکیشن ============ -->
+  <section class="x-sec xa-promo xa-anchor" id="app" aria-labelledby="appPromoTitle" style="padding-block:clamp(40px,6vw,84px)">
+    <div class="x-wrap">
+      <div class="xa-promo-card" data-x-reveal>
+        <div>
+          <span class="x-eyebrow"><i></i>اپلیکیشن حاناکیدز</span>
+          <h2 id="appPromoTitle">فرزندتان را <em>همیشه همراه</em> داشته باشید</h2>
+          <p class="lede">گزارش روزانه، حضور و غیاب، آلبوم، شهریه و پیام مربی — در یک اپِ فارسی و سبک، با اعلانِ لحظه‌ای. روی اندروید دانلود کنید یا روی آیفون به‌صورت وب‌اپ نصب کنید.</p>
+          <ul class="xa-chips" aria-label="امکانات اپلیکیشن">
+            <li><svg aria-hidden="true"><use href="/images/app-icons.svg#i-bell"/></svg>اعلان گزارش روزانه</li>
+            <li><svg aria-hidden="true"><use href="/images/app-icons.svg#i-wallet"/></svg>شهریه و پرداخت</li>
+            <li><svg aria-hidden="true"><use href="/images/app-icons.svg#i-image"/></svg>آلبوم عکس</li>
+            <li><svg aria-hidden="true"><use href="/images/app-icons.svg#i-bale"/></svg>اتصال به بله</li>
+          </ul>
+          <div class="xa-cta">
+            <a class="xa-dl" href="/app#download">
+              <svg aria-hidden="true"><use href="/images/app-icons.svg#i-android"/></svg>
+              <span><small data-apk-size>اندروید</small><b>دانلود اپلیکیشن</b></span>
+            </a>
+            <a class="xa-dl xa-dl-ghost" href="/app#install">
+              <svg aria-hidden="true"><use href="/images/app-icons.svg#i-phone"/></svg>
+              <span><small>اندروید · آیفون · وب‌اپ</small><b>راهنمای نصب و استفاده</b></span>
+            </a>
+          </div>
+          <ul class="xa-meta"><li>رایگان</li><li>ورود با حسابِ شخصی</li><li>راهنمای تصویریِ اتصال به بله (PDF)</li></ul>
+        </div>
+        <div class="xa-promo-vis" aria-hidden="true">
+          <div class="xa-float f1"><span class="ic">📋</span><div><b>گزارش امروز آماده است</b><small>در کارگاه مهارت با تمرکز کار کرد</small></div></div>
+          <div class="xa-phone">
+            <div class="xa-screen" data-shot-box>
+              <img data-shot="/images/app/hero.jpg" alt="" decoding="async">
+              <div class="xa-fallback"><img src="/images/logo-full.png" alt="" width="200" height="198" decoding="async" loading="lazy"><small>پنل خانواده<br>همیشه در جیبِ شما</small></div>
+            </div>
+          </div>
+          <div class="xa-float f2"><span class="ic">🔔</span><div><b>یادآورِ قسط</b><small>سررسید: ۳ روز دیگر</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ۴. یک روز در حاناکیدز (scrollytelling) ============ -->
+  <section class="x-sec" id="day" aria-labelledby="dayTitle">
+    <span class="x-index" aria-hidden="true">۰۱</span>
+    <div class="x-wrap">
+      <div class="x-head">
+        <span class="x-eyebrow" data-x-reveal><i></i>برنامه‌ی واقعی روزانه</span>
+        <h2 id="dayTitle" data-x-reveal style="--x-d:70ms">یک روز در <span class="x-brush">حاناکیدز</span></h2>
+        <p data-x-reveal style="--x-d:140ms">روی هر ساعت بزنید تا ببینید فرزندتان در آن لحظه چه می‌کند. هر مرحله ثبت می‌شود و در پنل خانواده قابل مشاهده است.</p>
+      </div>
+      <div class="x-dayx" id="xDayx" data-i="0" data-x-reveal style="--x-d:120ms">
+        <div class="x-dayx-scene" aria-hidden="true">
+          <div class="x-dayx-sky"></div>
+          <i class="x-dayx-cloud c1"></i><i class="x-dayx-cloud c2"></i>
+          <svg class="x-dayx-arc" viewBox="0 0 600 150" preserveAspectRatio="none"><path d="M10 146 Q300 -70 590 146"/></svg>
+          <span class="x-dayx-sun" id="xSun"><i></i></span>
+          <svg class="x-dayx-hills" viewBox="0 0 600 80" preserveAspectRatio="none"><path class="h1" d="M0 80V42Q90 8 180 36T350 30T520 24T600 38V80Z"/><path class="h2" d="M0 80V58Q120 30 230 54T430 52T600 46V80Z"/></svg>
+        </div>
+        <div class="x-dayx-body" aria-live="polite" aria-atomic="true">
+          <div class="x-dayx-time x-num" id="xDayTime">۸:۰۰</div>
+          <div class="x-dayx-txt" id="xDayTxt"><h3 id="xDayTitle">ورود و صبحانه</h3><p id="xDayDesc">مربی در ورودی منتظر است؛ حضور در همان لحظه ثبت و برای شما ارسال می‌شود.</p></div>
+        </div>
+        <div class="x-dayx-prog" aria-hidden="true"><i id="xDayBar"></i></div>
+        <div class="x-dayx-tabs" role="tablist" aria-label="ساعت‌های روز">
+        <button type="button" class="x-dayx-tab is-on" role="tab" aria-selected="true" data-ic="☀" data-time="۸:۰۰" data-title="ورود و صبحانه" data-desc="مربی در ورودی منتظر است؛ حضور در همان لحظه ثبت و برای شما ارسال می‌شود."><em aria-hidden="true">☀</em><b class="x-num">۸:۰۰</b><span>ورود</span></button>
+        <button type="button" class="x-dayx-tab" role="tab" aria-selected="false" data-ic="✎" data-time="۹:۰۰" data-title="آموزش پیش‌دبستانی" data-desc="کار آزاد با قفسه‌های مونته‌سوری؛ هر کودک با سرعت خودش پیش می‌رود."><em aria-hidden="true">✎</em><b class="x-num">۹:۰۰</b><span>آموزش</span></button>
+        <button type="button" class="x-dayx-tab" role="tab" aria-selected="false" data-ic="🎨" data-time="۱۰:۱۵" data-title="کارگاه خلاقیت" data-desc="نقاشی، خمیر و ساخت‌وساز — جایی که استعدادها دیده می‌شوند."><em aria-hidden="true">🎨</em><b class="x-num">۱۰:۱۵</b><span>خلاقیت</span></button>
+        <button type="button" class="x-dayx-tab" role="tab" aria-selected="false" data-ic="🏃" data-time="۱۱:۱۵" data-title="بازی گروهی" data-desc="بازی در حیاط، مهارت‌های اجتماعی و حرکتی زیر نظر مربی."><em aria-hidden="true">🏃</em><b class="x-num">۱۱:۱۵</b><span>بازی</span></button>
+        <button type="button" class="x-dayx-tab" role="tab" aria-selected="false" data-ic="🛠" data-time="۱۲:۰۰" data-title="کارگاه مهارت" data-desc="ساخت‌وساز، کار با دست و مهارت‌های زندگی؛ نتیجه‌ی هر فعالیت در گزارش روزانه ثبت می‌شود."><em aria-hidden="true">🛠</em><b class="x-num">۱۲:۰۰</b><span>مهارت</span></button>
+        <button type="button" class="x-dayx-tab" role="tab" aria-selected="false" data-ic="👋" data-time="۱۳–۱۴" data-title="تحویل به والدین" data-desc="گزارش امروز کامل شده و در پنل خانواده منتظر شماست."><em aria-hidden="true">👋</em><b class="x-num">۱۳–۱۴</b><span>تحویل</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ۵. رویکرد آموزشی (Bento) ============ -->
+  <section class="x-sec" id="approach" aria-labelledby="apprTitle">
+    <span class="x-index" aria-hidden="true">۰۲</span>
+    <div class="x-wrap">
+      <div class="x-head">
+        <span class="x-eyebrow" data-x-reveal><i></i>فلسفه‌ی آموزشی</span>
+        <h2 id="apprTitle" data-x-reveal style="--x-d:70ms">یادگیری از دلِ <span class="x-brush">کاوشگری،</span> نه حفظ‌کردن</h2>
+        <p data-x-reveal style="--x-d:140ms">سه ستونی که کار روزانه‌ی مربیان ما روی آن بنا شده است.</p>
+      </div>
+      <div class="x-bento">
+        <article class="x-appr x-a1" data-spotlight data-x-reveal>
+          <span class="x-appr-n x-num" aria-hidden="true">۰۱</span>
+          <div class="x-appr-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v4H3zM3 11h18v4H3zM3 17h18v4H3z"/><circle cx="7" cy="7" r=".8" fill="currentColor"/><circle cx="7" cy="13" r=".8" fill="currentColor"/><circle cx="7" cy="19" r=".8" fill="currentColor"/></svg></div>
+          <h3>کاوشگری با قفسه‌ی کار آزاد</h3>
+          <p>کودک از میان فعالیت‌های چیده‌شده، آن‌چه را دوست دارد انتخاب می‌کند و با تمرکزِ کامل، در زمانِ خودش به پایان می‌رساند.</p>
+          <div class="x-shelf" id="xShelf" role="group" aria-label="حوزه‌های قفسه‌ی کار">
+            <button type="button" class="x-tile" data-d="زندگی عملی: بند بستن، ریختن آب، شست‌وشو — استقلال از همین کارهای کوچک شروع می‌شود."><em aria-hidden="true">🧺</em><span>زندگی عملی</span></button>
+            <button type="button" class="x-tile" data-d="حواس: صدا، لمس و وزن را با دست و گوش می‌شناسد تا ذهنش دقیق شود."><em aria-hidden="true">🔔</em><span>حواس</span></button>
+            <button type="button" class="x-tile" data-d="ریاضی: با مهره و میله‌ی رنگی، عدد را اول لمس می‌کند و بعد می‌فهمد."><em aria-hidden="true">🔢</em><span>ریاضی</span></button>
+            <button type="button" class="x-tile" data-d="زبان: از آواها و حروف شنی تا اولین جمله‌هایی که خودش می‌نویسد."><em aria-hidden="true">🔤</em><span>زبان</span></button>
+            <button type="button" class="x-tile" data-d="طبیعت و علوم: کاشتن، مشاهده و پرسیدن «چرا؟» تا جواب را خودش پیدا کند."><em aria-hidden="true">🌱</em><span>طبیعت و علوم</span></button>
+            <button type="button" class="x-tile" data-d="هنر: آبرنگ، خمیر و ساخت‌وساز؛ جایی که استعدادها اولین بار دیده می‌شوند."><em aria-hidden="true">🎨</em><span>هنر</span></button>
+          </div>
+          <p class="x-shelf-note" id="xShelfNote" aria-live="polite">یکی را انتخاب کنید؛ کودک هم همین‌طور خودش انتخاب می‌کند.</p>
+        </article>
+        <article class="x-appr x-a2" data-spotlight data-x-reveal style="--x-d:90ms">
+          <span class="x-appr-n x-num" aria-hidden="true">۰۲</span>
+          <div class="x-appr-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></div>
+          <h3>مشاهده به‌جای مقایسه</h3>
+          <p>پیشرفتِ هر کودک تنها با خودش سنجیده می‌شود و مسیرِ رشدِ فردی او ثبت می‌شود.</p>
+        </article>
+        <article class="x-appr x-a3" data-spotlight data-x-reveal style="--x-d:180ms">
+          <span class="x-appr-n x-num" aria-hidden="true">۰۳</span>
+          <div class="x-appr-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2.4"/><path d="M3 9h18M8 13h6"/></svg></div>
+          <h3>پرتال شفافِ خانواده</h3>
+          <p>حضور و غیاب، وضعیت مالی، پیام‌رسانی با مربی و گزارشِ روزانه — در یک پنلِ ساده.</p>
+        </article>
+        <article class="x-appr x-a4" data-spotlight data-x-reveal style="--x-d:120ms">
+          <span class="x-big x-num" aria-hidden="true">۱</span>
+          <div class="x-a4-txt"><h3>گزارش، هر روز</h3><p>برای هر کودک، بدون استثنا.</p></div>
+        </article>
+        <article class="x-appr x-a5" data-spotlight data-x-reveal style="--x-d:200ms">
+          <h3>استعدادمحور، نه فقط درس‌محور</h3>
+          <p>هنر، حرکت، زبان و علوم در کنار هم تجربه می‌شوند تا مربیان علاقه و توانمندیِ هر کودک را زود ببینند و خانواده را در جریان بگذارند.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ۶. گالری (+ لایت‌باکس) ============ -->
+  <section class="x-sec" id="gallery" aria-labelledby="galTitle">
+    <div class="x-wrap">
+      <div class="x-head" data-x-reveal>
+        <span class="x-eyebrow"><i></i>یک نگاه از نزدیک</span>
+        <h2 id="galTitle" data-kin>فضایی که <span class="x-brush">فرزندتان</span> هر روز در آن است</h2>
+      </div>
+      <div class="x-gallery" id="xGallery" data-x-reveal style="--x-d:100ms">
+        <div class="x-gallery-item" role="button" tabindex="0" aria-label="بزرگ‌نمایی: کلاسِ خلاقیت"><img src="/images/classroom-1.jpg" alt="" loading="lazy" decoding="async"><span class="x-gallery-cap">کلاسِ خلاقیت</span></div>
+        <div class="x-gallery-item" role="button" tabindex="0" aria-label="بزرگ‌نمایی: حیاطِ بازی"><img src="/images/classroom-2.jpg" alt="" loading="lazy" decoding="async"><span class="x-gallery-cap">حیاطِ بازی</span></div>
+        <div class="x-gallery-item" role="button" tabindex="0" aria-label="بزرگ‌نمایی: کارگاه مهارت"><img src="/images/classroom-3.jpg" alt="" loading="lazy" decoding="async"><span class="x-gallery-cap">کارگاه مهارت</span></div>
+      </div>
+    </div>
+  </section>
+  <dialog class="x-lightbox" id="xLightbox" aria-label="نمایش تصویر">
+    <div class="x-lb-in">
+      <button class="x-lb-btn x-lb-close" type="button" aria-label="بستن">✕</button>
+      <button class="x-lb-btn x-lb-prev" type="button" aria-label="تصویر بعدی">›</button>
+      <button class="x-lb-btn x-lb-next" type="button" aria-label="تصویر قبلی">‹</button>
+      <figure><img id="xLbImg" alt=""><figcaption id="xLbCap"></figcaption></figure>
+    </div>
+  </dialog>
+
+  <!-- ============ ۷. اخبار ============ -->
+  <section class="x-sec" id="news" aria-labelledby="newsTitle">
+    <span class="x-index" aria-hidden="true">۰۳</span>
+    <div class="x-wrap">
+      <div class="x-head">
+        <span class="x-eyebrow" data-x-reveal><i></i>تازه‌های آکادمی</span>
+        <h2 id="newsTitle" data-x-reveal style="--x-d:70ms">اخبار و <span class="x-brush">اطلاعیه‌ها</span></h2>
+      </div>
+      <div class="x-tabs" role="group" aria-label="فیلتر اخبار" data-x-reveal>
+        <button type="button" class="x-tab active" data-cat="all" data-onclick="filterNews_('all')">همه</button>
+        <button type="button" class="x-tab" data-cat="رویداد" data-onclick="filterNews_('رویداد')">رویدادها</button>
+        <button type="button" class="x-tab" data-cat="دستاورد" data-onclick="filterNews_('دستاورد')">دستاوردها</button>
+        <button type="button" class="x-tab" data-cat="تعطیلی" data-onclick="filterNews_('تعطیلی')">تعطیلی‌ها</button>
+      </div>
+      <div class="x-news-grid" id="newsGrid" aria-live="polite"><div class="x-empty">در حال بارگذاری اخبار…</div></div>
+    </div>
+  </section>
+
+  <!-- ============ ۸. مربیان ============ -->
+  <section class="x-sec" id="teachers" aria-labelledby="teachTitle">
+    <span class="x-index" aria-hidden="true">۰۴</span>
+    <div class="x-wrap">
+      <div class="x-head">
+        <span class="x-eyebrow" data-x-reveal><i></i>تیم آموزشی</span>
+        <h2 id="teachTitle" data-x-reveal style="--x-d:70ms">مربی‌های <span class="x-brush">همراهِ</span> ما</h2>
+        <p data-x-reveal style="--x-d:140ms">کسانی که هر روز کنارِ فرزندِ شما هستند.</p>
+      </div>
+      <div class="x-teachers" id="teachersShowcaseGrid"><div class="x-empty">در حال بارگذاری…</div></div>
+    </div>
+  </section>
+
+  <!-- ============ ۹. مسیر ثبت‌نام ============ -->
+  <section class="x-sec" id="enroll-info" aria-labelledby="enrTitle">
+    <span class="x-index" aria-hidden="true">۰۵</span>
+    <div class="x-wrap-narrow">
+      <div class="x-head">
+        <span class="x-eyebrow" data-x-reveal><i></i>پیوستن به حاناکیدز</span>
+        <h2 id="enrTitle" data-x-reveal style="--x-d:70ms">مسیر ثبت‌نام، <span class="x-brush">قدم‌به‌قدم</span></h2>
+      </div>
+      <div class="x-vine" id="xVine">
+        <div class="x-step" data-x-reveal><span class="x-step-n x-num">۰۱</span><div class="x-step-body"><h3>مشاوره‌ی اولیه</h3><p>تماس یا تکمیل فرمِ درخواست و هماهنگیِ بازدیدِ حضوری از مجموعه.</p></div></div>
+        <div class="x-step" data-x-reveal><span class="x-step-n x-num">۰۲</span><div class="x-step-body"><h3>بازدید و آشنایی</h3><p>آشنایی با محیط، مربیان و رویکردِ آموزشی به‌همراهِ فرزندتان.</p></div></div>
+        <div class="x-step" data-x-reveal><span class="x-step-n x-num">۰۳</span><div class="x-step-body"><h3>تکمیل مدارک</h3><p>ارائه‌ی مدارکِ هویتی، عکس و تکمیل فرمِ اطلاعات و حساسیت‌های کودک.</p></div></div>
+        <div class="x-step" data-x-reveal><span class="x-step-n x-num">۰۴</span><div class="x-step-body"><h3>شروع دوره</h3><p>صدورِ حسابِ کاربریِ پرتالِ خانواده و آغازِ حضورِ فرزندتان در کلاس.</p></div></div>
+      </div>
+      <div class="x-cta-band" data-x-reveal="zoom">
+        <div><h3>آماده‌اید قدمِ اول را بردارید؟</h3><p>فرم را پر کنید؛ همکارانِ ما در اسرع وقت با شما تماس می‌گیرند.</p></div>
+        <button class="x-btn x-btn-primary x-btn-lg" type="button" data-magnetic data-onclick="openEnroll()">ثبت درخواست ثبت‌نام <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ۱۰. تماس ============ -->
+  <section class="x-sec" id="contact" aria-labelledby="conTitle">
+    <span class="x-index" aria-hidden="true">۰۶</span>
+    <div class="x-wrap">
+      <div class="x-head">
+        <span class="x-eyebrow" data-x-reveal><i></i>در ارتباط باشید</span>
+        <h2 id="conTitle" data-x-reveal style="--x-d:70ms">سوالی دارید؟ با ما <span class="x-brush">در تماس</span> باشید</h2>
+      </div>
+      <div class="x-contact-grid">
+        <form class="x-contact-form" id="contactForm" data-onsubmit="return handleContact(event)" novalidate data-x-reveal>
+          <h3>پیام بفرستید</h3>
+          <div class="x-msg" id="contactMsg" role="alert"></div>
+          <div class="x-field"><label for="contactName">نام و نام‌خانوادگی</label><input type="text" id="contactName" autocomplete="name" placeholder="نام کامل شما" required><span class="x-err" data-err>لطفاً نام خود را وارد کنید.</span></div>
+          <div class="x-field"><label for="contactPhone">شماره تماس</label><input type="tel" id="contactPhone" class="x-ltr" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxxx" required style="text-align:right"><span class="x-err" data-err>شماره موبایل معتبر وارد کنید (مثل ۰۹۱۲۳۴۵۶۷۸۹).</span></div>
+          <div class="x-field"><label for="contactText">پیام شما</label><textarea id="contactText" rows="3" maxlength="400" placeholder="سن فرزندتان یا هر پرسشی که دارید…" required></textarea><span class="x-err" data-err>لطفاً پیام کوتاهی بنویسید.</span></div>
+          <button type="submit" class="x-btn x-btn-primary x-btn-lg" style="inline-size:100%" id="contactBtn">ارسال پیام</button>
+        </form>
+        <div class="x-contact-side">
+          <a class="x-cc" href="tel:09145273033" data-x-reveal style="--x-d:80ms"><span class="x-cc-ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C10.5 21 3 13.5 3 6a2 2 0 0 1 2-2Z"/></svg></span><div><b>تماس تلفنی</b><span class="x-num x-ltr">09145273033</span></div></a>
+          <a class="x-cc" href="https://wa.me/989145273033" target="_blank" rel="noopener" data-x-reveal style="--x-d:140ms"><span class="x-cc-ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20l1-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5c.3 2.6 2.4 4.7 5 5"/></svg></span><div><b>واتس‌اپ</b><span class="x-num x-ltr">09145273033</span></div></a>
+          <div class="x-cc" data-x-reveal style="--x-d:200ms"><span class="x-cc-ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div><b>ساعات پذیرش</b><span>شنبه تا چهارشنبه، ۸ تا ۱۳–۱۴</span></div></div>
+          <div class="x-map" data-x-reveal style="--x-d:260ms">
+            <iframe class="x-map-frame" id="xMapFrame" title="موقعیت آکادمی حانا روی نقشه" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=46.2578%2C37.3886%2C46.2658%2C37.3936&amp;layer=mapnik&amp;marker=37.391117%2C46.261794"></iframe>
+            <button type="button" class="x-map-wake" id="xMapWake" aria-label="فعال‌سازی نقشه"><span>برای حرکت‌دادن نقشه، لمس کنید</span></button>
+            <div class="x-map-card">
+              <div class="x-map-addr"><span class="x-map-pin" aria-hidden="true">📍</span><div><b>مراغه، شهرک سهند، ۱۶ متری مرکزی</b><span>روبروی ایستگاه اتوبوس</span></div></div>
+              <div class="x-map-go">
+                <a class="x-btn x-btn-primary" href="https://www.google.com/maps/search/?api=1&amp;query=37.391117,46.261794" target="_blank" rel="noopener">مسیریابی با گوگل‌مپ</a>
+                <a class="x-btn x-btn-ghost" href="https://waze.com/ul?ll=37.391117,46.261794&amp;navigate=yes" target="_blank" rel="noopener">Waze</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ فوتر ============ -->
+  <footer class="x-footer">
+    <div class="x-footer-card">
+      <div class="x-footer-top">
+        <span class="x-brand"><img class="x-logo" src="/images/logo-mark.png" alt="" width="42" height="42" decoding="async"><span class="x-brand-txt"><b>آکادمی حانا</b><small>حاناکیدز</small></span></span>
+        <div class="x-footer-cta">
+          <button class="x-btn x-btn-primary" type="button" data-onclick="openEnroll()">ثبت‌نام فرزندم</button>
+          <button class="x-btn x-btn-ghost-dark" type="button" data-onclick="openLogin()">ورود به پنل</button>
+        </div>
+      </div>
+      <div class="x-footer-grid">
+        <p class="x-footer-about">پرتالِ رسمیِ ارتباط با خانواده‌ها — رویکردِ مونته‌سوری و استعدادمحور برای رشدِ واقعیِ کودکان.</p>
+        <nav class="x-footer-col" aria-label="پیوندهای مجموعه"><h4>مجموعه</h4><a href="#approach">رویکرد آموزشی</a><a href="#day">یک روز در حاناکیدز</a><a href="#teachers">مربیان</a><a href="#news">اخبار</a></nav>
+        <nav class="x-footer-col" aria-label="پیوندهای خانواده‌ها"><h4>خانواده‌ها</h4><a href="#enroll-info">مسیر ثبت‌نام</a><a href="#" data-onclick="openLogin();return false;">ورود به پنل</a><a href="/app">دانلود اپلیکیشن</a><a href="#contact">تماس با ما</a></nav>
+        <div class="x-footer-col"><h4>ارتباط</h4><a href="tel:09145273033" class="x-num">09145273033</a><a href="https://wa.me/989145273033" target="_blank" rel="noopener">واتس‌اپ</a><a href="#contact">مراغه، شهرک سهند، ۱۶ متری مرکزی</a></div>
+      </div>
+      <div class="x-footer-bottom">
+        <span>برای دریافتِ نام کاربری و رمزِ عبورِ پنل، با مدیریتِ مجموعه تماس بگیرید.</span>
+        <a class="x-totop" href="#top" data-onclick="scrollToSection('top');return false;" aria-label="بازگشت به بالای صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></a>
+      </div>
+      <p class="x-wordmark" aria-hidden="true">حانا</p>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ ۱۱. مودال ورود ============ -->
+<div class="x-overlay" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="x-modal x-modal-split x-login">
+    <button class="x-modal-close" type="button" data-onclick="closeLogin()" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+
+    <aside class="x-modal-aside">
+      <div class="x-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="x-grain" aria-hidden="true"></div>
+
+      <!-- جوانه‌ی حانا: با پر کردن فرم رشد می‌کند -->
+      <svg class="x-sprout" id="xSprout" data-stage="0" viewBox="0 0 240 210" aria-hidden="true">
+        <g class="sway">
+          <path class="stem" d="M120 140 C121 120 118 96 120 66" />
+          <path class="lf lf-1" d="M120 104 C142 102 156 88 154 66 C132 68 118 84 120 104Z" />
+          <path class="lf lf-2" d="M120 90 C98 88 84 74 86 52 C108 54 122 70 120 90Z" />
+          <path class="lf lf-3" d="M120 68 C110 56 111 38 120 24 C129 38 130 56 120 68Z" />
+        </g>
+        <g class="tiles"><g transform="rotate(-5 33 169)"><rect class="t-d" x="8" y="149" width="50" height="50" rx="14"/><rect class="t-f c2" x="8" y="144" width="50" height="50" rx="14"/><text x="33" y="181" text-anchor="middle">ا</text></g><g transform="rotate(3 91 169)"><rect class="t-d" x="66" y="149" width="50" height="50" rx="14"/><rect class="t-f c3" x="66" y="144" width="50" height="50" rx="14"/><text x="91" y="181" text-anchor="middle">ن</text></g><g transform="rotate(-3 149 169)"><rect class="t-d" x="124" y="149" width="50" height="50" rx="14"/><rect class="t-f c2" x="124" y="144" width="50" height="50" rx="14"/><text x="149" y="181" text-anchor="middle">ا</text></g><g transform="rotate(6 207 169)"><rect class="t-d" x="182" y="149" width="50" height="50" rx="14"/><rect class="t-f c1" x="182" y="144" width="50" height="50" rx="14"/><text x="207" y="181" text-anchor="middle">ح</text></g></g>
+      </svg>
+
+      <div class="x-aside-txt"><b>آکادمی حانا</b><span>پرتالِ ارتباط با خانواده</span></div>
+      <ul class="x-points">
+        <li>گزارشِ روزانه‌ی حضور و رشدِ فرزندتان</li>
+        <li>ارتباطِ مستقیم با مربی و مدیریت</li>
+        <li>مدیریتِ شفافِ شهریه و پرداخت‌ها</li>
+      </ul>
+    </aside>
+
+    <div class="x-modal-main">
+      <h2 id="loginTitle">ورود به پنل شخصی</h2>
+      <p class="sub">با نام کاربری و رمزِ عبوری که از مجموعه دریافت کرده‌اید وارد شوید.</p>
+      <div class="x-msg" id="loginMsg" role="alert"></div>
+      <form id="loginForm" data-onsubmit="return handleLogin(event)" novalidate>
+        <div class="x-field">
+          <label for="loginUsername">نام کاربری</label>
+          <div class="x-input">
+            <svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+            <input type="text" id="loginUsername" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="مثلاً کد ملی" required>
+          </div>
+          <span class="x-err" data-err>نام کاربری را وارد کنید.</span>
+        </div>
+        <div class="x-field">
+          <label for="loginPassword">رمز عبور</label>
+          <div class="x-input">
+            <svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.4"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+            <input type="password" id="loginPassword" class="has-toggle" autocomplete="current-password" placeholder="••••••••" required>
+            <button type="button" class="x-eye" id="loginEye" aria-label="نمایش رمز عبور" aria-pressed="false">
+              <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            </button>
+          </div>
+          <span class="x-err" data-err>رمز عبور را وارد کنید.</span>
+        </div>
+        <button type="submit" class="x-submit" id="loginBtn">ورود</button>
+      </form>
+      <p class="x-login-foot">نام کاربری یا رمز ندارید؟ <a href="#contact" data-onclick="closeLogin(); scrollToSection('contact'); return false;">با مجموعه تماس بگیرید</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ مودال ثبت‌نام ============ -->
+<div class="x-overlay" id="enrollModal" role="dialog" aria-modal="true" aria-labelledby="enrollTitle">
+  <div class="x-modal x-modal-split x-login x-enroll" id="enrollBox">
+    <button class="x-modal-close" type="button" data-onclick="closeEnroll()" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+
+    <aside class="x-modal-aside">
+      <div class="x-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="x-grain" aria-hidden="true"></div>
+      <svg class="x-sprout g1 g2 g3" viewBox="0 0 240 210" aria-hidden="true">
+        <g class="sway"><path class="stem" d="M120 140 C121 120 118 96 120 66"/><path class="lf lf-1" d="M120 104 C142 102 156 88 154 66 C132 68 118 84 120 104Z"/><path class="lf lf-2" d="M120 90 C98 88 84 74 86 52 C108 54 122 70 120 90Z"/><path class="lf lf-3" d="M120 68 C110 56 111 38 120 24 C129 38 130 56 120 68Z"/></g>
+        <g class="tiles"><g transform="rotate(-5 33 169)"><rect class="t-d" x="8" y="149" width="50" height="50" rx="14"/><rect class="t-f c2" x="8" y="144" width="50" height="50" rx="14"/><text x="33" y="181" text-anchor="middle">ا</text></g><g transform="rotate(3 91 169)"><rect class="t-d" x="66" y="149" width="50" height="50" rx="14"/><rect class="t-f c3" x="66" y="144" width="50" height="50" rx="14"/><text x="91" y="181" text-anchor="middle">ن</text></g><g transform="rotate(-3 149 169)"><rect class="t-d" x="124" y="149" width="50" height="50" rx="14"/><rect class="t-f c2" x="124" y="144" width="50" height="50" rx="14"/><text x="149" y="181" text-anchor="middle">ا</text></g><g transform="rotate(6 207 169)"><rect class="t-d" x="182" y="149" width="50" height="50" rx="14"/><rect class="t-f c1" x="182" y="144" width="50" height="50" rx="14"/><text x="207" y="181" text-anchor="middle">ح</text></g></g>
+      </svg>
+      <div class="x-aside-txt"><b>به خانواده‌ی حانا خوش آمدید</b><span>چهار قدم تا اولین روزِ کلاس</span></div>
+      <ol class="x-path">
+        <li class="on"><b>درخواست</b><span>همین فرم، کمتر از یک دقیقه</span></li>
+        <li><b>تماس و مشاوره</b><span>همکاران ما با شما هماهنگ می‌کنند</span></li>
+        <li><b>بازدید حضوری</b><span>آشنایی با مربیان و فضای کلاس</span></li>
+        <li><b>شروع دوره</b><span>صدور حساب کاربری پنل خانواده</span></li>
+      </ol>
+    </aside>
+
+    <div class="x-modal-main">
+      <div class="x-done" id="enrollDone" hidden>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/><path d="M26 41l10 10 19-21"/></svg>
+        <h3>درخواست شما ثبت شد</h3>
+        <p id="enrollDoneTxt">همکاران ما به‌زودی با شما تماس می‌گیرند.</p>
+        <button type="button" class="x-submit" data-onclick="closeEnroll()">بسیار خوب</button>
+      </div>
+
+      <div id="enrollFormWrap">
+        <h2 id="enrollTitle">ثبت‌نام کلاس‌های خصوصی و فوق‌برنامه</h2>
+        <p class="sub">فرم را تکمیل کنید؛ همکاران ما در اسرع وقت با شما تماس می‌گیرند.</p>
+        <div class="x-msg" id="enrollMsg" role="alert"></div>
+        <form id="enrollForm" data-onsubmit="return handleEnroll(event)" novalidate>
+          <div class="x-field">
+            <label for="enrollName">نام و نام‌خانوادگی</label>
+            <div class="x-input"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+            <input type="text" id="enrollName" autocomplete="name" placeholder="نام کامل شما" required></div>
+            <span class="x-err" data-err>لطفاً نام خود را وارد کنید.</span>
+          </div>
+          <div class="x-field">
+            <label for="enrollPhone">شماره تماس</label>
+            <div class="x-input"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C10.5 21 3 13.5 3 6a2 2 0 0 1 2-2Z"/></svg>
+            <input type="tel" id="enrollPhone" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxxx" required></div>
+            <span class="x-err" data-err>شماره موبایل معتبر وارد کنید (مثل ۰۹۱۲۳۴۵۶۷۸۹).</span>
+          </div>
+          <div class="x-field">
+            <label id="enrollCourseLbl">دوره‌ی موردنظر</label>
+            <input type="hidden" id="enrollCourse" value="کلاس خصوصی">
+            <div class="x-chips" id="enrollChips" role="radiogroup" aria-labelledby="enrollCourseLbl">
+              <button type="button" role="radio" aria-checked="true" data-v="کلاس خصوصی">کلاس خصوصی</button>
+              <button type="button" role="radio" aria-checked="false" data-v="فوق‌برنامه هنری">فوق‌برنامه هنری</button>
+              <button type="button" role="radio" aria-checked="false" data-v="فوق‌برنامه ورزشی">فوق‌برنامه ورزشی</button>
+              <button type="button" role="radio" aria-checked="false" data-v="سایر">سایر</button>
+            </div>
+          </div>
+          <div class="x-field">
+            <label for="enrollNote">توضیح تکمیلی <small>(اختیاری)</small></label>
+            <div class="x-input"><input type="text" id="enrollNote" class="no-ico" maxlength="400" placeholder="سنِ فرزندتان یا هر نکته‌ای که لازم می‌دانید"></div>
+          </div>
+          <button type="submit" class="x-submit x-submit-coral" id="enrollBtn">ارسال درخواست ثبت‌نام</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/landing.js?v=20261021" defer></script>
+<script src="/js/app-page.js?v=20261014" defer></script>
+</body>
+</html>

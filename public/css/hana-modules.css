@@ -1,0 +1,183 @@
+/* ==========================================================================
+   hana-modules.css — آلبوم، کارنامه‌های رشد، پیام‌ها، اطلاعیه‌ها و اخبار
+   ---------------------------------------------------------------------------
+   همان زبانِ بصریِ بخشِ مالی: خطِ مویی به‌جایِ سایه، مقیاسِ شعاعِ --r-*، فقط توکن‌های --p-*
+   (حالتِ تاریک خودکار درست می‌شود). بعد از hana-dark.css بارگذاری می‌شود؛ پیشوندِ «html:root»
+   ویژگیِ انتخابگر را کمی بالا می‌برد تا قاعده‌های تاریکِ قدیمی (که hex ثابت دارند) را خنثی کند.
+   ساختارِ HTML و data-attributeهای قدیمی حفظ شده‌اند.
+   ========================================================================== */
+
+/* ---------- سربرگِ مشترکِ ماژول‌ها ---------- */
+html:root .section-head { align-items: center; margin-bottom: var(--sp-5); }
+html:root .section-head h1 { font-size: clamp(19px, 2.2vw, 22px); letter-spacing: -.01em; color: var(--p-ink); }
+html:root .section-head p { color: var(--p-ink-3); font-size: 12.5px; }
+.mx-count { display: inline-flex; align-items: center; min-height: 22px; padding: 0 9px; margin-inline-start: 8px; border-radius: 99px; background: var(--p-canvas-2); border: 1px solid var(--p-line); color: var(--p-ink-2); font-size: 11.5px; font-weight: 800; vertical-align: middle; font-variant-numeric: tabular-nums; }
+
+/* ---------- تب‌های قطعه‌ای (جایگزینِ pill-tabs) ---------- */
+html:root .pill-tabs { padding: 4px; gap: 4px; border-radius: var(--r-md); background: var(--p-canvas-2); border: 1px solid var(--p-line); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+html:root .pill-tabs::-webkit-scrollbar { display: none; }
+html:root .pill-tab { flex: none; min-height: 40px; padding: 0 16px; border-radius: 10px; color: var(--p-ink-2); font-weight: 700; transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
+html:root .pill-tab:hover { color: var(--p-ink); }
+html:root .pill-tab.active { background: var(--p-surface); color: var(--p-ink); box-shadow: 0 0 0 1px var(--p-line); }
+html:root .pill-tab:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }
+
+/* ---------- انتخابگرِ فرزند (اولیای چندفرزنده) ---------- */
+html:root .pd-child-switch { gap: 8px; padding: 2px 2px 6px; margin-bottom: var(--sp-4); scrollbar-width: none; scroll-snap-type: x proximity; }
+html:root .pd-child-switch::-webkit-scrollbar { display: none; }
+html:root .pd-child-chip { flex: none; scroll-snap-align: start; min-height: 46px; padding: 4px 16px 4px 6px; border-radius: 99px; border: 1px solid var(--p-line-2); background: var(--p-surface); color: var(--p-ink-2); font-weight: 700; transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
+html:root .pd-child-chip:hover { border-color: var(--p-sage-2); }
+html:root .pd-child-chip.active { border-color: var(--p-sage); background: var(--p-sage-soft); color: var(--p-ink); box-shadow: 0 0 0 1px var(--p-sage) inset; }
+html:root .pd-child-chip:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }
+
+/* ==========================================================================
+   آلبوم
+   ========================================================================== */
+html:root .hp-album-grid, html:root .album-subgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--sp-4); }
+html:root .album-card { border-radius: var(--r-xl); background: var(--p-surface); border: 1px solid var(--p-line); box-shadow: none; transition: border-color var(--dur-1) var(--ease-out); content-visibility: auto; contain-intrinsic-size: 340px; }
+html:root .album-card:hover { border-color: var(--p-line-2); }
+html:root .album-img-wrap { position: relative; aspect-ratio: 4 / 3; background: var(--p-canvas-2); cursor: zoom-in; }
+html:root .album-img-wrap img { transition: transform var(--dur-3) var(--ease-out); }
+html:root .album-card:hover .album-img-wrap img { transform: scale(1.03); }
+.mx-ph-tools { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; display: flex; gap: 6px; opacity: 0; transform: translateY(-3px); transition: opacity var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+.album-card:hover .mx-ph-tools, .album-card:focus-within .mx-ph-tools { opacity: 1; transform: none; }
+@media (hover: none) { .mx-ph-tools { opacity: 1; transform: none; } }
+.mx-ph-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(14, 22, 18, .55); color: #fff; cursor: pointer; text-decoration: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background var(--dur-1) var(--ease-out); }
+.mx-ph-btn:hover { background: rgba(14, 22, 18, .78); }
+.mx-ph-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.mx-ph-btn svg { width: 18px; height: 18px; }
+html:root .album-card-body { padding: 12px 16px 14px; gap: 10px; }
+html:root .album-caption { color: var(--p-ink); font-size: 13px; line-height: 1.9; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+html:root .album-meta-row { color: var(--p-ink-3); font-size: 11.5px; }
+html:root .album-actions { gap: 4px; border-top: 1px solid var(--p-line); padding-top: 6px; margin-inline: -6px; }
+html:root .hp-album-like-btn, html:root .album-comment-toggle { min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--p-ink-2); font-size: 12.5px; transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
+html:root .hp-album-like-btn:hover, html:root .album-comment-toggle:hover { background: var(--p-canvas-2); color: var(--p-ink); }
+html:root .hp-album-like-btn.active { color: var(--p-coral); }
+html:root .hp-album-like-btn.active svg { animation: mxPop var(--dur-2) var(--ease-out); }
+@keyframes mxPop { 40% { transform: scale(1.22); } }
+html:root .hp-album-like-btn:focus-visible, html:root .album-comment-toggle:focus-visible, html:root .album-delete-btn:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }
+html:root .album-comments { border-top: 1px solid var(--p-line); }
+html:root .hp-album-comment-item { padding: 6px 10px; border-radius: var(--r-sm); background: var(--p-canvas-2); font-size: 12px; }
+html:root .hp-album-comment-item span { color: var(--p-ink-2); }
+html:root .hp-album-comment-form input { min-height: 40px; border-radius: 99px; background: var(--p-canvas-2); border-color: var(--p-line-2); color: var(--p-ink); font-size: 16px; }
+html:root .hp-album-comment-form input:focus { border-color: var(--p-sage); background: var(--p-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sage) 22%, transparent); }
+html:root .hp-album-comment-form .btn-icon { width: 40px; height: 40px; }
+html:root .hp-album-group-title { margin-top: var(--sp-6); font-size: 14px; color: var(--p-ink); }
+html:root .hp-album-group-title svg { color: var(--p-sage); }
+
+/* لایت‌باکس */
+.mx-lb { position: fixed; inset: 0; z-index: 1200; display: flex; flex-direction: column; background: rgba(8, 13, 10, .94); animation: hdFade var(--dur-2) var(--ease-out) both; }
+.mx-lb-bar { display: flex; align-items: center; gap: 8px; padding: max(12px, env(safe-area-inset-top, 0px)) 16px 12px; color: #fff; }
+.mx-lb-bar .sp { flex: 1; }
+.mx-lb-cap { flex: 1; min-width: 0; font-size: 13px; line-height: 1.7; color: rgba(255, 255, 255, .85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-lb-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 12px max(16px, env(safe-area-inset-bottom, 0px)); }
+.mx-lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r-md); filter: none !important; }
+.mx-lb .mx-ph-btn { background: rgba(255, 255, 255, .12); }
+.mx-lb .mx-ph-btn:hover { background: rgba(255, 255, 255, .22); }
+
+/* ==========================================================================
+   کارنامه‌های رشد
+   ========================================================================== */
+html:root .gr-report-card { position: relative; padding: 16px 18px; padding-inline-start: 22px; border-radius: var(--r-xl); border: 1px solid var(--p-line); background: var(--p-surface); box-shadow: none; margin-bottom: var(--sp-3); overflow: hidden; transition: border-color var(--dur-1) var(--ease-out); }
+html:root .gr-report-card:hover { border-color: var(--p-line-2); }
+html:root .gr-report-card::before { content: ""; position: absolute; inset-block: 14px; inset-inline-start: 0; width: 4px; border-radius: 0 99px 99px 0; background: var(--gr-rail, var(--p-line-2)); }
+html[dir="rtl"]:root .gr-report-card::before { border-radius: 99px 0 0 99px; }
+.gr-report-card[data-status="Approved"] { --gr-rail: var(--p-sage); }
+.gr-report-card[data-status="PendingApproval"] { --gr-rail: var(--p-honey); }
+.gr-report-card[data-status="RevisionRequested"], .gr-report-card[data-status="Rejected"] { --gr-rail: var(--p-coral); }
+.gr-report-card[data-status="Draft"] { --gr-rail: var(--p-line-2); }
+html:root .gr-report-title { font-size: 14.5px; font-weight: 800; color: var(--p-ink); }
+html:root .gr-report-sub { margin-top: 3px; font-size: 12px; color: var(--p-ink-3); }
+html:root .gr-status-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 11px; border-radius: 99px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+html:root .gr-status-badge.st-Draft { background: var(--p-canvas-2); color: var(--p-ink-2); }
+html:root .gr-status-badge.st-PendingApproval { background: var(--p-honey-soft); color: var(--ink-warn); }
+html:root .gr-status-badge.st-Approved { background: var(--p-sage-soft); color: var(--ink-ok); }
+html:root .gr-status-badge.st-Rejected, html:root .gr-status-badge.st-RevisionRequested { background: var(--p-coral-soft); color: var(--ink-danger); }
+html:root .gr-review-note { margin-top: 10px; padding: 10px 14px; border-radius: var(--r-md); background: var(--p-coral-soft); color: var(--ink-danger); font-size: 12.5px; line-height: 1.9; }
+.gr-report-card .foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.mx-gr-list { display: grid; gap: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); column-gap: var(--sp-4); align-items: start; }
+.mx-gr-list > .gr-report-card { margin-bottom: var(--sp-4); }
+
+/* ==========================================================================
+   اخبار و اطلاعیه‌های سایت
+   ========================================================================== */
+.mx-news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--sp-4); }
+.mx-news { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--r-xl); border: 1px solid var(--p-line); background: var(--p-surface); transition: border-color var(--dur-1) var(--ease-out); }
+.mx-news:hover { border-color: var(--p-line-2); }
+.mx-news-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mx-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 10px; border-radius: 99px; font-size: 11.5px; font-weight: 800; background: var(--p-canvas-2); color: var(--p-ink-2); }
+.mx-tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.mx-tag.ok { background: var(--p-sage-soft); color: var(--ink-ok); }
+.mx-tag.warn { background: var(--p-honey-soft); color: var(--ink-warn); }
+.mx-tag.lilac { background: var(--p-lilac-soft); color: var(--p-lilac); }
+.mx-tag.sky { background: var(--p-sky-soft); color: var(--p-sky); }
+.mx-news h3 { margin: 2px 0 0; font-size: 15px; font-weight: 800; line-height: 1.7; color: var(--p-ink); }
+.mx-news p { margin: 0; font-size: 12.5px; line-height: 2; color: var(--p-ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mx-news-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--p-line); }
+.mx-news-foot .sp { flex: 1; }
+
+/* ==========================================================================
+   پیام‌ها (cw-*) — همه‌ی رنگ‌های ثابت به توکن تبدیل شد
+   ========================================================================== */
+html:root .cw-tabs { border-radius: var(--r-md); background: var(--p-canvas-2); border: 1px solid var(--p-line); }
+html:root .cw-tabbtn { min-height: 40px; border-radius: 10px; color: var(--p-ink-2); font-weight: 700; }
+html:root .cw-tabbtn.on { background: var(--p-surface); color: var(--p-ink); box-shadow: 0 0 0 1px var(--p-line); }
+html:root .cw-tabbtn:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }
+
+html:root .cw-shell { border-radius: var(--r-xl); border: 1px solid var(--p-line); background: var(--p-surface); box-shadow: none; height: calc(100dvh - 230px); }
+html:root .cw-list { background: var(--p-canvas-2); border-inline-end-color: var(--p-line); }
+html:root .cw-list-head { border-bottom-color: var(--p-line); }
+html:root .cw-search { height: 44px; border-radius: var(--r-md); background: var(--p-surface); border-color: var(--p-line-2); }
+html:root .cw-search:focus-within { border-color: var(--p-sage); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sage) 22%, transparent); }
+html:root .cw-search svg { color: var(--p-ink-3); }
+html:root .cw-search input { color: var(--p-ink); font-size: 16px; }
+html:root .cw-contact { border-radius: var(--r-md); min-height: 64px; transition: background var(--dur-1) var(--ease-out); }
+html:root .cw-contact:hover { background: var(--p-surface); }
+html:root .cw-contact.on { background: var(--p-surface); box-shadow: 0 0 0 1px var(--p-line-2) inset; }
+html:root .cw-contact.on::before { content: ""; position: absolute; inset-block: 14px; inset-inline-start: 0; width: 3px; border-radius: 99px; background: var(--p-sage); }
+html:root .cw-contact.on .cw-mid b, html:root .cw-contact.on time { color: var(--p-ink); }
+html:root .cw-contact.on .cw-prev { color: var(--p-ink-2); }
+html:root .cw-contact.unread .cw-prev { color: var(--p-ink); }
+html:root .cw-contact:focus-visible { outline: 2px solid var(--p-sage); outline-offset: -2px; }
+html:root .cw-dot { background: var(--p-sage-2); border-color: var(--p-canvas-2); }
+html:root .cw-contact.on .cw-dot { border-color: var(--p-surface); }
+html:root .cw-row1 b { color: var(--p-ink); }
+html:root .cw-row1 time, html:root .cw-prev { color: var(--p-ink-3); }
+html:root .cw-tone[data-tone="sky"] { background: var(--p-sky-soft); color: var(--p-sky); }
+html:root .cw-tone[data-tone="lilac"] { background: var(--p-lilac-soft); color: var(--p-lilac); }
+html:root .cw-tone[data-tone="honey"] { background: var(--p-honey-soft); color: var(--ink-warn); }
+html:root .cw-tone[data-tone="sage"] { background: var(--p-sage-soft); color: var(--ink-ok); }
+html:root .cw-badge { background: var(--p-sage-fill, var(--p-sage)); color: #fff; }
+html:root .cw-noresult, html:root .cw-empty { color: var(--p-ink-3); }
+html:root .cw-empty b { color: var(--p-ink-2); }
+
+html:root .cw-pane { background: var(--p-surface); background-image: none; }
+html:root .cw-head { border-bottom-color: var(--p-line); background: var(--p-surface); }
+html:root .cw-back { background: var(--p-canvas-2); color: var(--p-ink); width: 40px; height: 40px; border-radius: 12px; }
+html:root .cw-headinfo span { color: var(--p-ink-3); }
+html:root .cw-headinfo span.typing { color: var(--p-lilac); }
+html:root .cw-day span { background: var(--p-canvas-2); color: var(--p-ink-3); border: 1px solid var(--p-line); }
+html:root .cw-bubble { box-shadow: none; }
+html:root .cw-bubble-row.theirs .cw-bubble { background: var(--p-canvas-2); border: 1px solid var(--p-line); color: var(--p-ink); }
+html:root .cw-bubble-row.mine .cw-bubble { background: var(--p-sage-fill, #1F6B45); color: #fff; }
+html:root .cw-bubble-row.theirs .cw-meta { color: var(--p-ink-3); }
+html:root .cw-compose { border-top-color: var(--p-line); background: var(--p-surface); }
+html:root .cw-att { background: var(--p-canvas-2); color: var(--p-ink-3); }
+html:root .cw-compose textarea { background: var(--p-canvas-2); border-color: var(--p-line-2); color: var(--p-ink); font-size: 16px; }
+html:root .cw-compose textarea:focus { background: var(--p-surface); border-color: var(--p-sage); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sage) 22%, transparent); outline: none; }
+html:root .cw-send { background: var(--p-sage-fill, #1F6B45); width: 44px; height: 44px; }
+html:root .cw-send:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }
+
+/* اطلاعیه‌ها */
+html:root .cw-annbody { max-width: 820px; }
+html:root .cw-ann { padding: 18px 20px; border-radius: var(--r-xl); background: var(--p-surface); border: 1px solid var(--p-line); box-shadow: none; transition: border-color var(--dur-1) var(--ease-out); }
+html:root .cw-ann:hover { border-color: var(--p-line-2); }
+html:root .cw-ann h3 { color: var(--p-ink); font-size: 15px; }
+html:root .cw-ann p { color: var(--p-ink-2); line-height: 2; }
+html:root .cw-ann-scope time { color: var(--p-ink-3); }
+html:root .cw-scope-pick button { min-height: 76px; border-radius: var(--r-lg); border: 1px solid var(--p-line-2); background: var(--p-surface); color: var(--p-ink-2); transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out); }
+html:root .cw-scope-pick button.on { border-color: var(--p-sage); background: var(--p-sage-soft); color: var(--p-ink); box-shadow: 0 0 0 1px var(--p-sage) inset; }
+html:root .cw-scope-pick button:focus-visible { outline: 2px solid var(--p-sage); outline-offset: 2px; }
+
+@media (max-width: 860px) { html:root .cw-shell { height: calc(100dvh - 300px); } }
+@media (max-width: 420px) { .mx-lb-cap { display: none; } .mx-news, html:root .cw-ann, html:root .gr-report-card { padding-inline: 14px; } }
+@media (prefers-reduced-motion: reduce) { .mx-lb, html:root .hp-album-like-btn.active svg { animation: none !important; } }
