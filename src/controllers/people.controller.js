@@ -179,12 +179,19 @@ function getStudentOverview(req, res) {
     attendance.rate = attendance.total ? Math.round((attendance.present / attendance.total) * 100) : null;
     attendance.days = attRows.map((a) => ({ date: dateToClientStr(a.Date), status: a.Status })).sort((a, b) => new Date(a.date) - new Date(b.date));
 
+    const MOOD_FA = { Happy: 'شاد و سرحال', Calm: 'آرام', Tired: 'خسته', Upset: 'ناراحت', Sick: 'بی‌حال/بیمار', Cranky: 'بی‌قرار/کج‌خلق', Crying: 'گریان' };
+    const MEAL_FA = { Full: 'کامل خورد', Partial: 'تا حدی خورد', Little: 'کم خورد', None: 'میل نکرد' };
+    const TRAIT_FA = {
+      Energetic: 'پرانرژی', Quiet: 'ساکت‌تر از همیشه', Talkative: 'پرحرف', Affectionate: 'مهربان‌تر از همیشه',
+      Clingy: 'به مادر/پدر چسبیده', BigAppetite: 'خیلی گرسنه بود', LowAppetite: 'کم‌اشتها بود',
+      SleptWell: 'راحت خوابید', SleepTrouble: 'مشکلِ خواب داشت'
+    };
     const reports = db.filter('Reports', same).sort((a, b) => new Date(b.Date) - new Date(a.Date)).slice(0, 6).map((r) => ({
-      date: dateToClientStr(r.Date), dateJ: r.Date ? jstr(r.Date) : '', mood: r.Mood || '', meal: r.Meal || '', sleep: r.Sleep || '',
+      date: dateToClientStr(r.Date), dateJ: r.Date ? jstr(r.Date) : '', mood: MOOD_FA[r.Mood] || r.Mood || '', meal: MEAL_FA[r.Meal] || r.Meal || '',
       activities: r.Activities || '', skillsNotes: r.SkillsNotes || ''
     }));
     const feedback = db.filter('HomeFeedback', same).sort((a, b) => new Date(b.Date) - new Date(a.Date)).slice(0, 5).map((f) => ({
-      dateJ: f.Date ? jstr(f.Date) : '', mood: f.Mood || '', traits: String(f.Traits || '').split(',').filter(Boolean), note: f.Note || ''
+      dateJ: f.Date ? jstr(f.Date) : '', mood: MOOD_FA[f.Mood] || f.Mood || '', traits: String(f.Traits || '').split(',').map((t) => t.trim()).filter(Boolean).map((t) => TRAIT_FA[t] || t), note: f.Note || ''
     }));
     const growth = db.filter('GrowthLogs', same).sort((a, b) => new Date(b.Date) - new Date(a.Date)).slice(0, 6).map((g) => ({
       dateJ: g.Date ? jstr(g.Date) : '', area: g.Area || '', note: g.Note || '', minutes: Number(g.DurationMinutes) || 0, isTalentNote: !!g.IsTalentNote

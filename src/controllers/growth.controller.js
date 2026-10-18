@@ -10,7 +10,7 @@ const db = require('../db');
 const { newId } = require('../utils/crypto');
 const { logAction } = require('../utils/log');
 const { recordSkillChange } = require('../utils/skillHistory');
-const { teacherOwnClassId, studentClassId } = require('../utils/classHelpers');
+const { teacherOwnClassId, studentClassId, isTeacherLike, isActingTeacher, teacherScopeStudents, studentInTeacherScope } = require('../utils/classHelpers');
 const { isParentOfStudent } = require('../utils/parent');
 
 /** فهرستِ ثابتِ مهارت‌ها به‌تفکیکِ ۵ حوزه‌ی مونته‌سوری — بدون رتبه‌بندی */
@@ -63,6 +63,9 @@ function canReadGrowth(session, studentId) {
 }
 /** بررسیِ دسترسیِ نوشتن: فقط معلمِ همان کلاس */
 function canWriteGrowth(session, studentId) {
+  if (isActingTeacher(session)) {
+    return studentInTeacherScope(session, studentId) ? { ok: true } : { ok: false, message: 'دانش‌آموز یافت نشد.' };
+  }
   if (session.role !== 'Teacher') return { ok: false, message: 'فقط معلم می‌تواند ثبت کند.' };
   const myClassId = teacherOwnClassId(session.linkedId);
   if (!myClassId || String(studentClassId(studentId)) !== String(myClassId)) {
@@ -163,13 +166,12 @@ const VALID_SKILL_STATUS = ['NotStarted', 'Practicing', 'Mastered'];
  * (برایِ «نقشه‌ی کلاس» در پنلِ معلم؛ هیچ رتبه‌بندی یا نمره‌ای محاسبه نمی‌شود.)
  */
 function getMyClassGrowthOverview(req, res) {
-  if (req.session.role !== 'Teacher') return res.json({ success: false, message: 'این بخش فقط برایِ معلم است.' });
+  if (!isTeacherLike(req.session)) return res.json({ success: false, message: 'این بخش فقط برایِ معلم است.' });
   try {
-    const myClassId = teacherOwnClassId(req.session.linkedId);
     const students = {};
-    if (myClassId) {
+    {
       const ids = new Set();
-      db.filter('Students', (s) => String(s.ClassID) === String(myClassId)).forEach((s) => {
+      teacherScopeStudents(req.session).forEach((s) => {
         ids.add(String(s.StudentID));
         students[s.StudentID] = { skills: {}, logCount: 0, talentCount: 0, lastLog: '' };
       });
@@ -235,4 +237,4 @@ function deleteGrowthLog(req, res) {
   }
 }
 
-module.exports = { MONTESSORI_SKILL_CATALOG, getSkillCatalog, getStudentGrowthProfile, updateSkillStatus, addGrowthLog, getMyClassGrowthOverview, updateSkillsBulk, deleteGrowthLog };
+module.exports = { canWriteGrowth, VALID_SKILL_KEYS, MONTESSORI_SKILL_CATALOG, getSkillCatalog, getStudentGrowthProfile, updateSkillStatus, addGrowthLog, getMyClassGrowthOverview, updateSkillsBulk, deleteGrowthLog };

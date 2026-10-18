@@ -622,7 +622,8 @@ html[data-theme="dark"] .sk-n{--ad:var(--ac)}
 
     H.ROUTES.skillmap = function (view) {
       var role = STATE.session && STATE.session.role;
-      if (role === 'Teacher') { SkillMap.mount(inner(view), opts({ mode: 'class' })); return; }
+      var actAll = !!(STATE.actAsTeacher && STATE.myClass && STATE.myClass.classId === 'ALL'); // مؤسس/مدیر در نقشِ معلم + «همه‌ی کلاس‌ها» ← انتخابگرِ کلاس
+      if (role === 'Teacher' && !actAll) { SkillMap.mount(inner(view), opts({ mode: 'class' })); return; }
       if (role === 'Parent') {
         view.innerHTML = '<div class="loading-block"><div class="spinner"></div> در حال بارگذاری…</div>';
         H.api('parent', 'getParentChildrenList', {}).then(function (res) {
@@ -635,7 +636,7 @@ html[data-theme="dark"] .sk-n{--ad:var(--ac)}
         }).catch(function (err) { view.innerHTML = H.emptyState('sprout', 'خطا در ارتباط با سرور', err.message || ''); });
         return;
       }
-      if (role !== 'Manager' && role !== 'Founder') { view.innerHTML = H.emptyState('sprout', 'در دسترس نیست', 'این بخش برای نقشِ شما فعال نیست.'); return; }
+      if (role !== 'Manager' && role !== 'Founder' && !actAll) { view.innerHTML = H.emptyState('sprout', 'در دسترس نیست', 'این بخش برای نقشِ شما فعال نیست.'); return; }
       var classes = STATE.classes || []; if (!cls || !classes.some(function (c) { return String(c.id) === String(cls); })) cls = classes[0] ? classes[0].id : '';
       view.innerHTML = '<div class="sk" dir="rtl" style="margin-bottom:14px"><div class="sk-tabrow"><div class="sk-seg" role="group" aria-label="بخش"><button type="button" data-sm="map" aria-pressed="' + (tab === 'map') + '">نقشهٔ کلاس</button><button type="button" data-sm="edit" aria-pressed="' + (tab === 'edit') + '">' + '<svg class="sk-i" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC.pencil + '</svg>ویرایش پیش‌نیازها</button></div>' +
         (tab === 'map' ? '<label class="sk-sub" style="display:inline-flex;gap:8px;align-items:center;margin-inline-start:auto">کلاس <select id="smCls" class="sk-find" style="margin:0;width:auto;min-width:160px">' + H.classOptionsHtml(cls) + '</select></label>' : '') + '</div></div><div id="smHost"></div>';

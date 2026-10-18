@@ -538,7 +538,7 @@ async function getStorageStats(req, res) {
 /** POST /api/database/optimizeTable  { table? } — بدونِ table یعنی «بهینه‌سازیِ همه» */
 async function optimizeTable(req, res) {
   const { table } = req.body || {};
-  if (table && !SCHEMA[table]) return res.json({ success: false, message: 'جدول نامعتبر است.' });
+  if (table && !SCHEMA[table] && table !== 'UploadBlobs') return res.json({ success: false, message: 'جدول نامعتبر است.' });
   try {
     const r = await db.optimizeTable(table);
     logAction(req.session.userId, '', 'DB_OPTIMIZE', table || 'ALL_TABLES');

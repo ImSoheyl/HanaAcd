@@ -1,4 +1,5 @@
 const db = require('../db');
+const { effectiveParentImage } = require('../utils/profilePhotos');
 const { hashSessionToken } = require('../utils/crypto');
 const { cookieToken, sameOrigin } = require('../utils/sessionCookie');
 
@@ -30,9 +31,25 @@ function resolveSessionByToken(token) {
     role: user.Role,              // نقشِ زنده از Users (نه snapshotِ لحظه‌ی ورود) تا تغییرِ نقش فوراً اعمال شود
     fullName: user.FullName || s.FullName,
     linkedId: user.LinkedID,
-    imageUrl: user.ProfileImageUrl || '',
+    imageUrl: effectiveParentImage(user),
     mustChangePassword: !!user.MustChangePassword
   };
+}
+
+/**
+ * «تغییر نقش به معلم» — فقط برای مؤسس/مدیر. هدرِ X-Hana-Act-As: Teacher (سمتِ کلاینت) فقط یک «درخواست» است؛
+ * اینجا بر اساسِ نقشِ زنده‌ی کاربر در DB اعتبارسنجی می‌شود، پس هیچ نقشِ دیگری نمی‌تواند با دستکاریِ هدر معلم شود.
+ * role همچنان نقشِ واقعی می‌ماند؛ فقط actAsTeacher / actClassId اضافه می‌شود.
+ */
+function applyActAs(session, headers) {
+  if (!session) return session;
+  const want = String(headers['x-hana-act-as'] || '').toLowerCase();
+  if (want === 'teacher' && (session.role === 'Founder' || session.role === 'Manager')) {
+    session.actAsTeacher = true;
+    const cls = String(headers['x-hana-act-class'] || '').slice(0, 80);
+    session.actClassId = /^[\w.\-]+$/.test(cls) ? cls : '';
+  }
+  return session;
 }
 
 /**
@@ -43,13 +60,13 @@ function resolveSessionByToken(token) {
  */
 function attachSession(req, res, next) {
   const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (bearer) { req.session = resolveSessionByToken(bearer); return next(); }
+  if (bearer) { req.session = applyActAs(resolveSessionByToken(bearer), req.headers); return next(); }
   const ck = cookieToken(req);
   if (!ck) { req.session = null; return next(); }
   // احرازِ کوکیایی: درخواست‌های تغییردهنده فقط با هدرِ سفارشیِ ضد-CSRF و Originِ هم‌میزبان پذیرفته می‌شوند
   const unsafe = !/^(GET|HEAD|OPTIONS)$/i.test(req.method);
   if (unsafe && (req.headers['x-hana-csrf'] !== '1' || !sameOrigin(req.headers))) { req.session = null; return next(); }
-  req.session = resolveSessionByToken(ck);
+  req.session = applyActAs(resolveSessionByToken(ck), req.headers);
   req.sessionViaCookie = true;
   next();
 }
@@ -75,7 +92,8 @@ function requireAuth(req, res, next) {
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.session) return res.status(401).json({ success: false, message: 'نشست نامعتبر است.' });
-    if (!roles.includes(req.session.role)) {
+    // مؤسس/مدیر در «حالتِ معلم» به مسیرهایِ مخصوصِ معلم هم دسترسی دارد (محدوده‌ی کلاس در کنترلرها اعمال می‌شود)
+    if (!roles.includes(req.session.role) && !(req.session.actAsTeacher && roles.includes('Teacher'))) {
       return res.status(403).json({ success: false, message: 'شما دسترسی لازم برای این عملیات را ندارید.' });
     }
     next();

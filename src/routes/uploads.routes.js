@@ -13,4 +13,7 @@ router.post('/uploadClassAlbumPhoto', ctrl.uploadClassAlbumPhoto);
 router.post('/uploadOwnProfilePhoto', ctrl.uploadOwnProfilePhoto);
 router.post('/removeOwnProfilePhoto', ctrl.removeOwnProfilePhoto);
 router.post('/uploadChildProfilePhoto', ctrl.uploadChildProfilePhoto);
+router.post('/removeChildProfilePhoto', ctrl.removeChildProfilePhoto);
+router.post('/getPhotoSettings', ctrl.getPhotoSettings);
+router.post('/setPhotoPrefs', ctrl.setPhotoPrefs);
 module.exports = router;

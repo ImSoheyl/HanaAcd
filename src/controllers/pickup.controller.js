@@ -13,6 +13,7 @@
 const crypto = require('crypto');
 const QRCode = require('qrcode');
 const db = require('../db');
+const { effectiveParentImage } = require('../utils/profilePhotos');
 const { newId } = require('../utils/crypto');
 const { logAction } = require('../utils/log');
 const { getSetting, setSetting } = require('../utils/settings');
@@ -186,7 +187,7 @@ function createPickup(req, res) {
     let person;
     if (!b.personId || b.personId === 'self') {
       const u = userRow(req.session.userId) || {};
-      person = { id: 'self', name: u.FullName || 'ولی', relation: 'خودِ ولی', image: u.ProfileImageUrl || '', last4: '' };
+      person = { id: 'self', name: u.FullName || 'ولی', relation: 'خودِ ولی', image: effectiveParentImage(u), last4: '' };
     } else {
       const p = db.find('PickupPeople', (x) => x.PersonID === b.personId && String(x.ParentUserID) === String(req.session.userId) && x.Status === 'Active');
       if (!p) return res.json({ success: false, message: 'فردِ مجاز پیدا نشد.' });

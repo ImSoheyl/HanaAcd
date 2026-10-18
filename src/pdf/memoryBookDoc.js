@@ -108,7 +108,7 @@ function buildMemoryBookHtml_(d) {
   const M = d.stats.moods, tot = Object.keys(M).reduce((a, k) => a + M[k].n, 0) || 1;
   const days = `<section class="pg">${head('☀️', 'روزهای من', 'حال‌وهوا، حضور و فعالیت‌های محبوب')}
     <div class="mo">${Object.keys(M).map((k) => `<div><em>${M[k].emoji}</em><b>${fa(M[k].n)}</b><span>${escapeHtml(M[k].label)}</span></div>`).join('')}</div>
-    <div class="rw"><div class="ring"><b>${d.stats.attendanceRate === null ? '—' : fa(d.stats.attendanceRate) + '٪'}</b><span>حضور در کلاس</span></div><div class="ring"><b>${d.stats.mealRate === null ? '—' : fa(d.stats.mealRate) + '٪'}</b><span>ناهار کامل</span></div><div class="ring"><b>${d.stats.sleepRate === null ? '—' : fa(d.stats.sleepRate) + '٪'}</b><span>خوابِ خوب</span></div></div>
+    <div class="rw"><div class="ring"><b>${d.stats.attendanceRate === null ? '—' : fa(d.stats.attendanceRate) + '٪'}</b><span>حضور در کلاس</span></div><div class="ring"><b>${d.stats.mealRate === null ? '—' : fa(d.stats.mealRate) + '٪'}</b><span>تغذیه‌ی کامل</span></div><div class="ring"><b>${fa(d.stats.reports || 0)}</b><span>گزارشِ روزانه</span></div></div>
     <div class="hd"><i>🎨</i><div><h2 style="font-size:17px">فعالیت‌های محبوبِ من</h2></div></div>
     ${d.stats.activities.length ? `<div class="cl">${d.stats.activities.map((a) => `<i>${escapeHtml(a)}</i>`).join('')}</div>` : '<div class="empty" style="padding:12mm">با ثبتِ گزارش‌های روزانه، فعالیت‌های محبوب این‌جا می‌آید.</div>'}${foot(d, 5)}</section>`;
   // 6) teacher

@@ -1,12 +1,13 @@
 /**
- * شماره‌ی نسخه‌ی خودکار — «۲۰٫۰۱»، «۲۰٫۰۲»، …
+ * شماره‌ی نسخه‌ی خودکار — «۱٫۶۲»، «۱٫۶۳»، …
  *
  * با هر دیپلوی (یعنی هر بار که کدِ برنامه عوض شده باشد) ۰٫۰۱ بالا می‌رود.
+ * شروع: ۱٫۶۲ (BASE_COUNTER = 162). اگر روی سرور فایلِ قدیمیِ شمارنده (با پایه‌ی دیگر، مثلاً ۲۰٫۰۰) باشد، یک‌بار به همین پایه بازنشانی می‌شود.
  * راه‌اندازیِ مجدد بدونِ تغییرِ کد (ری‌استارتِ ساده) نسخه را عوض نمی‌کند.
  *
  * روش: هنگامِ بالا آمدنِ سرور از فایل‌های کد (server.js، src/، public/ به‌جز رسانه‌ها) یک اثرانگشتِ محتوایی گرفته می‌شود
  * و با اثرانگشتِ ذخیره‌شده‌ی دیپلویِ قبلی (DATA_DIR/build-version.json) مقایسه می‌شود؛ اگر فرق داشت شمارنده یکی زیاد می‌شود.
- * شمارنده یک عددِ صحیح است و نمایش = شمارنده ÷ ۱۰۰ با دو رقمِ اعشار (۲۰۰۷ → ۲۰٫۰۷؛ بعد از ۲۰٫۹۹ → ۲۱٫۰۰).
+ * شمارنده یک عددِ صحیح است و نمایش = شمارنده ÷ ۱۰۰ با دو رقمِ اعشار (۱۶۲ → ۱٫۶۲؛ بعد از ۱٫۹۹ → ۲٫۰۰).
  * اگر ذخیره‌ی فایل ممکن نباشد، برنامه خراب نمی‌شود و همان نسخه‌ی پایه نشان داده می‌شود.
  */
 const fs = require('fs');
@@ -16,7 +17,7 @@ const crypto = require('crypto');
 const ROOT = path.join(__dirname, '..', '..');
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const STATE_FILE = path.join(DATA_DIR, 'build-version.json');
-const BASE_COUNTER = 2000; // = نسخه‌ی ۲۰٫۰۰ (نسخه‌ی zip: hana-v20)
+const BASE_COUNTER = 161; // دیپلویِ بعدی = ۱٫۶۲ (۱۶۲ ÷ ۱۰۰)
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'data', 'uploads', 'downloads', 'images', 'fonts', 'android', 'docs', 'scripts', 'database']);
 const CODE_EXT = new Set(['.js', '.css', '.html', '.json', '.webmanifest', '.svg', '.sql']);
@@ -56,8 +57,11 @@ function init() {
   try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (e) { state = null; }
   let fp = '';
   try { fp = fingerprint(); } catch (e) { fp = ''; }
+  // فایلِ شمارنده‌ی قدیمی (قبل از تغییرِ پایه به ۱٫۶۲) ← بازنشانی؛ فقط یک‌بار (state.base ثبت می‌شود)
+  const legacy = !!state && state.base !== BASE_COUNTER;
+  if (legacy) state = null;
   let counter = state && Number.isFinite(state.counter) ? state.counter : BASE_COUNTER;
-  if (!state) counter = BASE_COUNTER + 1;                       // اولین دیپلوی روی این سرور
+  if (!state) counter = BASE_COUNTER + 1;                       // اولین دیپلوی روی این سرور (یا بعد از بازنشانی) = ۱٫۶۲
   else if (fp && state.fingerprint !== fp) counter += 1;        // کد تغییر کرده ← دیپلویِ جدید
   counter = Math.max(counter, BASE_COUNTER);
   current = { counter, version: format(counter) };
@@ -65,7 +69,7 @@ function init() {
     try {
       fs.mkdirSync(DATA_DIR, { recursive: true });
       const tmp = STATE_FILE + '.tmp';
-      fs.writeFileSync(tmp, JSON.stringify({ counter, version: current.version, fingerprint: fp, deployedAt: new Date().toISOString() }, null, 2));
+      fs.writeFileSync(tmp, JSON.stringify({ base: BASE_COUNTER, counter, version: current.version, fingerprint: fp, deployedAt: new Date().toISOString() }, null, 2));
       fs.renameSync(tmp, STATE_FILE);
     } catch (e) { console.warn('[version] ذخیره‌ی شماره‌ی نسخه ممکن نشد:', e.message); }
   }

@@ -2,7 +2,7 @@
 const db = require('../db');
 const { newId } = require('../utils/crypto');
 const { logAction } = require('../utils/log');
-const { teacherOwnClassId, studentClassId } = require('../utils/classHelpers');
+const { teacherOwnClassId, studentClassId, isActingTeacher } = require('../utils/classHelpers');
 const { isParentOfStudent } = require('../utils/parent');
 const { AREAS, DEFAULT_GRAPH, buildGraph, evaluate, STALL_DAYS } = require('../utils/skillMap');
 
@@ -42,13 +42,16 @@ function getStudentSkillMap(req, res) {
     const stu = db.find('Students', (s) => String(s.StudentID) === String(studentId));
     const ev = evaluate(mapFor(db.filter('SkillPortfolio', (p) => String(p.StudentID) === String(studentId))), Date.now(), graph().g);
     res.json({ success: true, student: { id: studentId, name: stu ? stu.FullName : '' }, nodes: ev.nodes, areas: ev.areas,
-      next: ev.next.map((x) => Object.assign({ homeTip: TIPS[x.key] || '' }, x)), summary: ev.summary, canEdit: req.session.role === 'Teacher' });
+      next: ev.next.map((x) => Object.assign({ homeTip: TIPS[x.key] || '' }, x)), summary: ev.summary, canEdit: req.session.role === 'Teacher' || isActingTeacher(req.session) });
   } catch (err) { fail(res, `خطای سیستمی: ${err.message}`); }
 }
 
 function getClassSkillMap(req, res) {
   const s = req.session;
-  const classId = s.role === 'Teacher' ? teacherOwnClassId(s.linkedId) : (req.body || {}).classId;
+  const bodyClass = (req.body || {}).classId;
+  // مؤسس/مدیر در حالتِ معلم: کلاسِ انتخاب‌شده‌ی بالای صفحه (هدر)، وگرنه classId بدنه
+  const classId = s.role === 'Teacher' ? teacherOwnClassId(s.linkedId)
+    : ((isActingTeacher(s) && s.actClassId && !bodyClass) ? s.actClassId : bodyClass);
   if (!['Teacher', 'Manager', 'Founder'].includes(s.role)) return fail(res, 'این بخش برای شما در دسترس نیست.');
   if (!classId) return fail(res, 'کلاس مشخص نیست.');
   try {

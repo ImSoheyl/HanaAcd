@@ -9,7 +9,7 @@ const db = require('../db');
 const { newId } = require('../utils/crypto');
 const { logAction } = require('../utils/log');
 const { saveBase64Image, deleteUploadedFile } = require('../utils/upload');
-const { teacherOwnClassId, studentClassId } = require('../utils/classHelpers');
+const { teacherOwnClassId, studentClassId, isTeacherLike } = require('../utils/classHelpers');
 const { getParentChildrenList } = require('../utils/parent');
 const { dateToClientStr } = require('../utils/jalali');
 const { ALBUM_STATUSES, albumStatus, isAlbumLive, parseTags, cleanTags } = require('../utils/albumStatus');
@@ -303,7 +303,7 @@ function getStudentsForAlbumPicker(req, res) {
 
 /** POST /api/album/getClassAlbumForTeacher — فقط پست‌های خودِ معلم */
 function getClassAlbumForTeacher(req, res) {
-  if (req.session.role !== 'Teacher') return res.json({ success: false, message: 'این بخش فقط برای معلم در دسترس است.', posts: [] });
+  if (!isTeacherLike(req.session)) return res.json({ success: false, message: 'این بخش فقط برای معلم در دسترس است.', posts: [] });
   try {
     const cMap = classNameMap(), sMap = studentNameMap();
     const out = db.filter('ClassAlbum', (p) => p.TeacherUserID === req.session.userId)

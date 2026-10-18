@@ -40,7 +40,6 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { execFile } = require('child_process');
 const SCHEMA = require('./schema');
 const JALALI_COLUMNS = require('./jalaliColumns');
 const { jstr } = require('../utils/jalali');
@@ -519,22 +518,41 @@ function getStatus() {
  * یا دستور در دسترس نباشد، به‌جای کرش، فقط null برمی‌گردد و رابطِ کاربری
  * آن بخش را نشان نمی‌دهد.
  */
+function dirBytes(dir) {
+  let total = 0;
+  let entries = [];
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return 0; }
+  entries.forEach((d) => {
+    const p = path.join(dir, d.name);
+    try {
+      if (d.isDirectory()) total += dirBytes(p);
+      else if (d.isFile()) total += fs.statSync(p).size;
+    } catch (e) { /* */ }
+  });
+  return total;
+}
+/* دیسکِ سرویسِ Node.js در PaaS (مثلاً چابکان) یک سهمیه‌ی ثابت دارد (الان ۱ گیگ) و `df` عددِ دیسکِ میزبان را می‌دهد، نه سهمِ شما.
+ * پس «مصرف» را از رویِ حجمِ واقعیِ پوشه‌ی برنامه (کد + node_modules + داده + آپلود) می‌شماریم و «سقف» را از محیط می‌خوانیم:
+ *   DISK_QUOTA_GB — سقفِ دیسکِ سرویس (پیش‌فرض ۱)؛ بعد از ارتقایِ پلن فقط همین عدد را عوض کنید.
+ *   DB_QUOTA_MB   — سقفِ دیتابیس (اختیاری). */
+let diskCache = { at: 0, val: null };
 function getDiskStats() {
   return new Promise((resolve) => {
-    const target = DATA_DIR;
-    execFile('df', ['-Pk', target], { timeout: 3000 }, (err, stdout) => {
-      if (err || !stdout) return resolve(null);
-      try {
-        const lines = stdout.trim().split('\n');
-        const cols = lines[lines.length - 1].trim().split(/\s+/);
-        // Filesystem  1024-blocks  Used  Available  Capacity  Mounted-on
-        const totalBytes = Number(cols[1]) * 1024;
-        const usedBytes = Number(cols[2]) * 1024;
-        const freeBytes = Number(cols[3]) * 1024;
-        if (!totalBytes) return resolve(null);
-        resolve({ totalBytes, usedBytes, freeBytes });
-      } catch (e) { resolve(null); }
-    });
+    try {
+      if (diskCache.val && Date.now() - diskCache.at < 60000) return resolve(diskCache.val);
+      const root = process.cwd();
+      const appBytes = dirBytes(root);
+      const inRoot = path.resolve(DATA_DIR).startsWith(path.resolve(root));
+      const dataBytes = dirBytes(DATA_DIR);
+      const uploadBytes = dirBytes(path.join(DATA_DIR, 'uploads'));
+      const usedBytes = inRoot ? appBytes : appBytes + dataBytes;
+      const gb = Number(process.env.DISK_QUOTA_GB);
+      const quotaBytes = Math.round((gb > 0 ? gb : 1) * 1073741824);
+      const mb = Number(process.env.DB_QUOTA_MB);
+      const dbQuotaBytes = mb > 0 ? Math.round(mb * 1048576) : 0;
+      diskCache = { at: Date.now(), val: { usedBytes, codeBytes: Math.max(0, usedBytes - dataBytes), dataBytes, uploadBytes, quotaBytes, dbQuotaBytes } };
+      resolve(diskCache.val);
+    } catch (e) { resolve(null); }
   });
 }
 
@@ -552,9 +570,11 @@ async function getStorageStats() {
        FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? ORDER BY (DATA_LENGTH + INDEX_LENGTH) DESC`,
       [process.env.DB_NAME]
     );
+    let blobCount = 0;
+    try { const [[bc]] = await mysqlPool.query('SELECT COUNT(*) AS n FROM `UploadBlobs`'); blobCount = Number(bc.n) || 0; } catch (e) { /* */ }
     const tables = rows.map((r) => ({
       name: r.name,
-      rowCount: (mirror[r.name] || []).length, // شمارشِ دقیق (TABLE_ROWS در InnoDB فقط تخمینی است)
+      rowCount: r.name === 'UploadBlobs' ? blobCount : (mirror[r.name] || []).length, // شمارشِ دقیق (TABLE_ROWS در InnoDB فقط تخمینی است)
       dataBytes: Number(r.dataBytes) || 0,
       indexBytes: Number(r.indexBytes) || 0,
       freeBytes: Number(r.freeBytes) || 0,
@@ -595,10 +615,11 @@ async function getStorageStats() {
  *  - JSON: بازنویسیِ خودِ فایل (indent حذف می‌شود، به‌صورتِ atomic) — تنها راهِ «فشرده‌سازی» در این حالت.
  * خروجی: { ok, beforeBytes, afterBytes, message }
  */
+const SYSTEM_TABLES = ['UploadBlobs']; // جدول‌هایِ بیرون از SCHEMA که در MariaDB ساخته می‌شوند
 async function optimizeTable(table) {
-  if (table && !SCHEMA[table]) throw new Error('جدول نامعتبر است.');
+  if (table && !SCHEMA[table] && !(SYSTEM_TABLES.includes(table) && DRIVER === 'mysql' && mysqlReady)) throw new Error('جدول نامعتبر است.');
   if (DRIVER === 'mysql' && mysqlReady) {
-    const targets = table ? [table] : Object.keys(SCHEMA);
+    const targets = table ? [table] : Object.keys(SCHEMA).concat(SYSTEM_TABLES);
     const before = await getStorageStats();
     const beforeMap = Object.fromEntries(before.tables.map((t) => [t.name, t.totalBytes]));
     for (const t of targets) {

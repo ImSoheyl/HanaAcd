@@ -7,7 +7,7 @@
  * را عیناً به‌عنوان اسم ستون‌های SQL استفاده کنید — چیزی عوض نمی‌شود.
  */
 module.exports = {
-  Users: ['UserID', 'Username', 'PasswordHash', 'Salt', 'Role', 'FullName', 'LinkedID', 'Status', 'CreatedAt', 'LastLogin', 'ProfileImageUrl', 'FailedLoginCount', 'LockedUntil', 'MustChangePassword'],
+  Users: ['UserID', 'Username', 'PasswordHash', 'Salt', 'Role', 'FullName', 'LinkedID', 'Status', 'CreatedAt', 'LastLogin', 'ProfileImageUrl', 'FailedLoginCount', 'LockedUntil', 'MustChangePassword', 'ProfilePhotoSource', 'ChildPhotoFromParent'],
   Students: ['StudentID', 'FullName', 'BirthDate', 'ClassID', 'ParentUserID', 'ParentName', 'ParentPhone', 'Allergies', 'Notes', 'EnrollDate', 'Status', 'NationalID', 'ImageUrl',
     // اطلاعاتِ تکمیلیِ سیدا (اختیاری) — دقیقاً معادلِ ستون‌های ۱۴ تا ۲۴ در Manager.gs
     'Gender', 'Nationality', 'FatherName', 'MotherName', 'BirthCertNo', 'BirthCertSerial', 'BirthPlace', 'IssuePlace', 'HomePhone', 'PostalCode', 'Address',

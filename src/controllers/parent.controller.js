@@ -4,6 +4,7 @@
  * همه‌جا فقط با db.filter/find خوانده می‌شود؛ هیچ نوشتنی این‌جا انجام نمی‌شود.
  */
 const db = require('../db');
+const { effectiveChildImage, parentUserOf } = require('../utils/profilePhotos');
 const { getParentChildrenList, isParentOfStudent, resolveParentStudentId } = require('../utils/parent');
 const { computeStudentBalance } = require('../utils/finance');
 const { dateToClientStr, formatJalaliLongDate } = require('../utils/jalali');
@@ -68,7 +69,7 @@ function getParentChildDashboard_(req, res) {
       .sort((a, b) => new Date(b.Date) - new Date(a.Date));
     const latestReport = reports[0] ? {
       date: dateToClientStr(reports[0].Date), dateLabel: formatJalaliLongDate(new Date(reports[0].Date)),
-      mood: reports[0].Mood || '', meal: reports[0].Meal || '', sleep: reports[0].Sleep || '',
+      mood: reports[0].Mood || '', meal: reports[0].Meal || '',
       activities: reports[0].Activities || '', skillsNotes: reports[0].SkillsNotes || '', narrative: reports[0].Narrative || '', homeTip: reports[0].HomeTip || ''
     } : null;
 
@@ -87,7 +88,7 @@ function getParentChildDashboard_(req, res) {
     res.json({
       success: true,
       student: {
-        id: student.StudentID, fullName: student.FullName, imageUrl: student.ImageUrl || '',
+        id: student.StudentID, fullName: student.FullName, imageUrl: effectiveChildImage(student, parentUserOf(student)),
         birthDate: student.BirthDate || '', status: student.Status, allergies: student.Allergies || '',
         className: cls ? cls.ClassName : '—', teacherName: teacher ? teacher.FullName : '', teacherPhone: teacher ? teacher.Phone : ''
       },
@@ -131,7 +132,7 @@ async function generateWeeklyReportPdf_(req, res) {
       const rep = reportRows.find((r) => dateToClientStr(r.Date) === dStr);
       days.push({
         date: d,
-        mood: rep ? rep.Mood : '', meal: rep ? rep.Meal : '', sleep: rep ? rep.Sleep : '',
+        mood: rep ? rep.Mood : '', meal: rep ? rep.Meal : '',
         activities: rep ? rep.Activities : '', skillsNotes: rep ? rep.SkillsNotes : '', narrative: rep ? (rep.Narrative || '') : '', homeTip: rep ? (rep.HomeTip || '') : ''
       });
     }
@@ -144,7 +145,7 @@ async function generateWeeklyReportPdf_(req, res) {
       getWeeklyReportPdfCss_(),
       buildWeeklyReportHtml_({
         student: {
-          fullName: student.FullName, imageUrl: student.ImageUrl || '',
+          fullName: student.FullName, imageUrl: effectiveChildImage(student, parentUserOf(student)),
           className: cls ? cls.ClassName : '', teacherName: teacher ? teacher.FullName : ''
         },
         periodLabel: `${formatJalaliLongDate(days[0].date)} تا ${formatJalaliLongDate(days[6].date)}`,

@@ -338,6 +338,7 @@
         var $ = function (s) { return el.querySelector(s); };
         function setSeg(sel, val) { el.querySelectorAll(sel + ' button').forEach(function (b) { var on = b.getAttribute('data-v') === val; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); }
         function classOpts() {
+          if (teacherClass && teacherClass.classId === 'ALL') return (STATE.classes || []).map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('');
           if (teacherClass) return teacherClass.classId ? '<option value="' + esc(teacherClass.classId) + '">' + esc(teacherClass.className) + '</option>' : '<option value="">کلاسی متصل نیست</option>';
           return H.classOptionsHtml ? H.classOptionsHtml(f.scopeId) : '';
         }

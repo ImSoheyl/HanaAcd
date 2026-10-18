@@ -579,7 +579,6 @@
     if (!body) return;
     var rows = [];
     if (rep.meal) rows.push(rep.meal);
-    if (rep.sleep) rows.push(rep.sleep);
     var html = rows.map(function (txt) {
       return '<div class="x-row"><span class="tick">' + TICK_SVG_ + '</span>' + escapeHtml(txt) + '</div>';
     }).join('');

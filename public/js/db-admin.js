@@ -190,25 +190,29 @@
     AnnouncementReads: 'خوانده‌شدن اطلاعیه‌ها', MessageFlags: 'پرچم‌های پیام', ConsentTemplates: 'قالب‌های رضایت‌نامه',
     ConsentAudit: 'ممیزی رضایت‌نامه‌ها', PushSubscriptions: 'اشتراک‌های اعلان', NotifyLinks: 'اتصال‌های اعلان (ربات)',
     PickupPeople: 'افرادِ مجازِ تحویل', Pickups: 'بلیت‌هایِ تحویلِ امن', PickupEvents: 'رویدادهایِ تحویلِ امن',
-    Incidents: 'گزارش‌هایِ حادثه و بهداشت', HealthProfiles: 'پروفایلِ بهداشتیِ کودکان'
+    Incidents: 'گزارش‌هایِ حادثه و بهداشت', HealthProfiles: 'پروفایلِ بهداشتیِ کودکان',
+    SkillPrereq: 'پیش‌نیازهای مهارت', SkillHistory: 'تاریخچه‌ی تغییر مهارت‌ها',
+    UploadBlobs: 'نسخه‌ی پشتیبانِ فایل‌های آپلودی (عکس‌ها)'
   };
+  /* جدول‌هایِ سیستمیِ خارج از SCHEMA (فقط در «فضا و سلامت» دیده می‌شوند و باز نمی‌شوند) */
+  var SYSTEM_TABLES = { UploadBlobs: true };
   function tlabel(n) { return TABLE_LABELS[n] || n; }
 
   // گروه‌بندی هوشمند جدول‌ها (رنگ و آیکن هر گروه؛ جدول‌های ناشناخته به «سایر» می‌روند)
   var GROUPS = [
     { id: 'people', label: 'کاربران و نقش‌ها', color: '#60a5fa', icon: 'users', tables: ['Users', 'Sessions', 'StaffProfiles', 'StudentProfiles', 'PushSubscriptions', 'NotifyLinks'] },
-    { id: 'edu', label: 'آموزشی', color: '#34d399', icon: 'cap', tables: ['Classes', 'Students', 'Teachers', 'Enrollments', 'Attendance', 'Reports', 'HomeFeedback', 'SkillPortfolio', 'GrowthLogs', 'GrowthReports'] },
+    { id: 'edu', label: 'آموزشی', color: '#34d399', icon: 'cap', tables: ['Classes', 'Students', 'Teachers', 'Enrollments', 'Attendance', 'Reports', 'HomeFeedback', 'SkillPortfolio', 'SkillPrereq', 'SkillHistory', 'GrowthLogs', 'GrowthReports'] },
     { id: 'fin', label: 'مالی', color: '#fbbf24', icon: 'wallet', tables: ['Tuitions', 'Payments', 'PaymentAllocations', 'OnlinePayments', 'PaymentRequests', 'PaypingPending', 'Expenses', 'Salaries', 'OtherIncome', 'BulkCharges', 'InstallmentPlans'] },
     { id: 'comm', label: 'ارتباطات', color: '#a78bfa', icon: 'message', tables: ['News', 'Announcements', 'AnnouncementReads', 'DirectMessages', 'ConvState', 'MessageTemplates', 'MessageFlags', 'ClassAlbum', 'AlbumLikes', 'AlbumComments'] },
     { id: 'legal', label: 'قرارداد و رضایت', color: '#fb7185', icon: 'shield', tables: ['Signatures', 'ContractSignatures', 'ConsentForms', 'ConsentSignatures', 'ConsentTemplates', 'ConsentAudit'] },
     { id: 'safety', label: 'ایمنی و بهداشت', color: '#f87171', icon: 'shield', tables: ['Pickups', 'PickupPeople', 'PickupEvents', 'Incidents', 'HealthProfiles'] },
-    { id: 'sys', label: 'سیستم', color: '#94a3b8', icon: 'sliders', tables: ['Logs', 'Settings'] },
+    { id: 'sys', label: 'سیستم', color: '#94a3b8', icon: 'sliders', tables: ['Logs', 'Settings', 'UploadBlobs'] },
     { id: 'other', label: 'سایر', color: '#22d3ee', icon: 'layers', tables: [] }
   ];
   var TABLE_ICON = {
     Users: 'user', Sessions: 'key', Logs: 'file', Settings: 'sliders', Attendance: 'checksq', ClassAlbum: 'image',
     DirectMessages: 'message', Announcements: 'bell', News: 'bell', Payments: 'wallet', Tuitions: 'dollar', Expenses: 'dollar',
-    Salaries: 'dollar', GrowthReports: 'trend', GrowthLogs: 'heart', Signatures: 'pen', ContractSignatures: 'pen', Students: 'users'
+    Salaries: 'dollar', UploadBlobs: 'image', GrowthReports: 'trend', GrowthLogs: 'heart', Signatures: 'pen', ContractSignatures: 'pen', Students: 'users'
   };
   var GROUP_OF = {};
   GROUPS.forEach(function (g) { g.tables.forEach(function (t) { GROUP_OF[t] = g; }); });
@@ -2163,10 +2167,22 @@
       '<div class="st-card ' + ((st.driver === 'mysql' && !st.connected) || st.fellBackToJson ? 'bad' : st.pendingWrites > 0 ? 'warn' : 'ok') + '"><span class="lb">' + ic('zap') + 'سلامت اتصال</span><span class="vl">' +
       ((st.driver === 'mysql' && !st.connected) || st.fellBackToJson ? 'قطع' : st.pendingWrites > 0 ? fa(st.pendingWrites) + ' در صف' : 'سالم') + '</span><small>' + (st.lastError ? esc(st.lastError) : 'نوشتارها همگام هستند') + '</small></div></div>';
 
+    function gaugePanel(title, icon, used, quota, parts, note) {
+      var pc = quota > 0 ? Math.min(100, Math.round(used / quota * 100)) : 0;
+      var tn = pc >= 90 ? 'danger' : pc >= 75 ? 'warn' : '';
+      return '<div class="st-panel"><h3>' + ic(icon, 15) + title + '<span class="spacer"></span>' + (quota > 0 ? '<b class="mono">' + fa(pc) + '٪</b>' : '') + '</h3>' +
+        (quota > 0 ? '<div class="gauge ' + tn + '"><i style="width:' + pc + '%"></i></div>' : '') +
+        '<div class="gauge-stats"><span>استفاده‌شده <b>' + fmtBytes(used) + '</b></span>' +
+        (quota > 0 ? '<span>آزاد <b>' + fmtBytes(Math.max(0, quota - used)) + '</b></span><span>کل <b>' + fmtBytes(quota) + '</b></span>' : '') + '</div>' +
+        (parts ? '<div class="gauge-stats" style="margin-top:6px;opacity:.8">' + parts + '</div>' : '') +
+        (note ? '<p style="margin:8px 0 0;font-size:12px;color:var(--text-3)">' + note + '</p>' : '') + '</div>';
+    }
     if (disk) {
-      html += '<div class="st-panel"><h3>' + ic('drive', 15) + 'دیسک سرور<span class="spacer"></span><b class="mono">' + fa(diskPct) + '٪</b></h3>' +
-        '<div class="gauge ' + diskTone + '"><i style="width:' + diskPct + '%"></i></div>' +
-        '<div class="gauge-stats"><span>استفاده‌شده <b>' + fmtBytes(disk.usedBytes) + '</b></span><span>آزاد <b>' + fmtBytes(disk.freeBytes) + '</b></span><span>کل <b>' + fmtBytes(disk.totalBytes) + '</b></span></div></div>';
+      html += gaugePanel('دیسکِ سرویس', 'drive', disk.usedBytes, disk.quotaBytes,
+        '<span>کد و وابستگی‌ها <b>' + fmtBytes(disk.codeBytes) + '</b></span><span>پوشه‌ی داده <b>' + fmtBytes(disk.dataBytes) + '</b></span><span>آپلودها <b>' + fmtBytes(disk.uploadBytes) + '</b></span>',
+        'سقفِ دیسک از متغیرِ <span class="mono">DISK_QUOTA_GB</span> خوانده می‌شود (پیش‌فرض ۱)؛ پس از افزایشِ حجم، همین مقدار را تغییر دهید.');
+      if (isMy) html += gaugePanel('فضایِ دیتابیس (MariaDB)', 'database', d.totalBytes || 0, disk.dbQuotaBytes, '',
+        disk.dbQuotaBytes ? '' : 'برایِ نمایشِ درصد، سقفِ دیتابیس را در <span class="mono">DB_QUOTA_MB</span> بگذارید.');
     }
 
     // سهم هر گروه از حجم
@@ -2197,7 +2213,8 @@
     if (!list.length) html += '<tr><td colspan="7" class="st-empty">جدولی یافت نشد</td></tr>';
     list.forEach(function (t) {
       var g = groupOf(t.name);
-      html += '<tr data-open="' + esc(t.name) + '" tabindex="0"><td class="nm"><span class="tl-ic" style="--g:' + g.color + '">' + ic(tableIcon(t.name), 14) + '</span>' + esc(tlabel(t.name)) + ' <small>' + esc(t.name) + '</small></td>' +
+      var sysT = !!SYSTEM_TABLES[t.name];
+      html += '<tr' + (sysT ? ' class="sys-row"' : ' data-open="' + esc(t.name) + '" tabindex="0"') + '><td class="nm"><span class="tl-ic" style="--g:' + g.color + '">' + ic(tableIcon(t.name), 14) + '</span>' + esc(tlabel(t.name)) + (sysT ? ' <span class="chip">سیستمی</span>' : '') + ' <small>' + esc(t.name) + '</small></td>' +
         '<td class="num">' + nf(t.rowCount) + '</td><td class="num strong">' + fmtBytes(t.totalBytes) + '</td><td class="num">' + (t.indexBytes ? fmtBytes(t.indexBytes) : '—') + '</td>' +
         '<td class="num' + (t.freeBytes > 0 ? ' warn' : '') + '">' + (t.freeBytes ? fmtBytes(t.freeBytes) : '—') + '</td>' +
         '<td class="barc"><div class="mini-bar" style="--g:' + g.color + '"><i style="width:' + Math.max(1, Math.round((t.totalBytes || 0) / max * 100)) + '%"></i></div></td>' +

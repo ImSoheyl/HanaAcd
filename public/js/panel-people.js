@@ -375,6 +375,7 @@
 
   /* ============================== پرونده‌ی دانش‌آموز ============================== */
   function kv(label, val, cls) { return '<div class="pp-kv' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><b>' + (val ? v(val) : '<em>—</em>') + '</b></div>'; }
+  function kvHtml(label, html, cls) { return '<div class="pp-kv' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><b>' + (html || '<em>—</em>') + '</b></div>'; }
   function kvNum(label, val, latin) { return '<div class="pp-kv"><span>' + label + '</span><b class="num-ltr' + (latin ? ' nid' : '') + '">' + (val ? (latin ? v(val) : fa(v(val))) : '<em>—</em>') + '</b></div>'; }
   function sheetSection(ic, title, inner) { return '<section class="pp-sec"><h4>' + icon(ic) + title + '</h4><div class="pp-kvs">' + inner + '</div></section>'; }
 
@@ -440,7 +441,7 @@
         b.innerHTML = sheetSection('users', 'مشخصاتِ فردی', kvNum('کد ملی', s.nationalId, true) + kv('تاریخ تولد', s.birthDateJ ? fa(s.birthDateJ) : '') + kv('محل تولد', s.birthPlace) + kv('تابعیت', s.nationality) + kv('تاریخ ثبت‌نام', s.enrollDateJ ? fa(s.enrollDateJ) : '') +
             kvNum('شماره شناسنامه', s.birthCertNo) + kvNum('سریال شناسنامه', s.birthCertSerial) + kv('محل صدور', s.issuePlace)) +
           sheetSection('layers', 'کلاس', kv('کلاس', cls.name) + kv('معلم', cls.teacherName) + kvNum('تلفنِ معلم', cls.teacherPhone)) +
-          sheetSection('wallet', 'خلاصه‌ی مالی', kv('وضعیت', U.chip ? U.chip((fn.status === 'paid' ? 'تسویه' : fn.status === 'partial' ? 'پرداختِ بخشی' : fn.status === 'debt' ? 'بدهکار' : 'بدونِ شهریه'), U.toneOfStatus(fn.status)) : fn.status) +
+          sheetSection('wallet', 'خلاصه‌ی مالی', kvHtml('وضعیت', U.chip((fn.status === 'paid' ? 'تسویه' : fn.status === 'partial' ? 'پرداختِ بخشی' : (fn.status === 'debt' || fn.status === 'unpaid') ? 'بدهکار' : 'بدونِ شهریه'), U.toneOfStatus(fn.status))) +
             kv('کلِ شهریه', fn.totalCharged ? money(fn.totalCharged) : '') + kv('پرداخت‌شده', fn.totalPaid ? money(fn.totalPaid) : '') + kv('مانده', fn.balance ? money(fn.balance) : '—'));
       } else if (curTab === 'family') {
         b.innerHTML = sheetSection('userTie', 'پدر', kv('نام', s.fatherName) + kvNum('کد ملی', p.fatherNationalId) + kv('شغل', p.fatherJob) + kv('تحصیلات', p.fatherEducation) + kvNum('موبایل', p.fatherMobile) + kvNum('تلفن محل کار', p.fatherWorkPhone) + kv('نشانی محل کار', p.fatherWorkAddress, 'wide')) +
@@ -457,7 +458,7 @@
         var att = ov.attendance || {};
         b.innerHTML = sheetSection('calendar', 'حضور و غیابِ ۳۰ روزِ اخیر', kvNum('حاضر', att.present) + kvNum('غایب', att.absent) + kvNum('موجه', att.excused) + kv('نرخِ حضور', att.rate != null ? fa(att.rate) + '٪' : '—')) +
           '<div style="padding:0 4px 10px">' + heatmapHtml(att.days) + '</div>' +
-          sheetSection('sprout', 'آخرین گزارش‌های روزانه', (ov.reports || []).length ? ov.reports.map(function (r) { return kv(fa(r.dateJ || r.date), [r.mood, r.meal, r.sleep].filter(Boolean).join(' · ') + (r.activities ? ' — ' + r.activities : ''), 'wide'); }).join('') : kv('—', 'گزارشِ روزانه‌ای ثبت نشده')) +
+          sheetSection('sprout', 'آخرین گزارش‌های روزانه', (ov.reports || []).length ? ov.reports.map(function (r) { return kv(fa(r.dateJ || r.date), [r.mood, r.meal].filter(Boolean).join(' · ') + (r.activities ? ' — ' + r.activities : ''), 'wide'); }).join('') : kv('—', 'گزارشِ روزانه‌ای ثبت نشده')) +
           sheetSection('heart', 'بازخوردِ خانه', (ov.feedback || []).length ? ov.feedback.map(function (f) { return kv(fa(f.dateJ), (f.mood || '') + (f.traits && f.traits.length ? ' · ' + f.traits.join('، ') : '') + (f.note ? ' — ' + f.note : ''), 'wide'); }).join('') : kv('—', 'بازخوردی ثبت نشده')) +
           sheetSection('sprout', 'ثبت‌هایِ رشد (مونته‌سوری)', kv('مهارت‌هایِ تسلط‌یافته', ov.skills ? fa(ov.skills.mastered) + ' از ' + fa(ov.skills.total) : '') +
             ((ov.growth || []).length ? ov.growth.map(function (g) { return kv((g.isTalentNote ? '⭐ ' : '') + v(g.area), fa(g.dateJ) + ' — ' + fa(g.minutes) + ' دقیقه' + (g.note ? ' — ' + g.note : ''), 'wide'); }).join('') : ''));

@@ -14,6 +14,8 @@
     session: null,
     classes: [], students: [], teachers: [], news: [], managers: [], stats: null,
     myClass: null,
+    // «تغییر نقش»: مؤسس/مدیر می‌تواند موقتاً در نقشِ معلم کار کند (فقط در همین تب؛ sessionStorage). نقشِ واقعی در realRole می‌ماند.
+    realRole: '', actAsTeacher: false, actClass: 'ALL',
     financeOverview: null,
     enrollments: null,
     logs: null,
@@ -40,7 +42,8 @@
   function apiCore(moduleName, fnName, body) {
     return fetch('/api/' + moduleName + '/' + fnName, {
       method: 'POST',
-      headers: Object.assign({ 'Content-Type': 'application/json', 'X-Hana-CSRF': '1' }, (STATE.token && STATE.token !== 'cookie') ? { Authorization: 'Bearer ' + STATE.token } : {}),
+      headers: Object.assign({ 'Content-Type': 'application/json', 'X-Hana-CSRF': '1' }, (STATE.token && STATE.token !== 'cookie') ? { Authorization: 'Bearer ' + STATE.token } : {},
+        STATE.actAsTeacher ? { 'X-Hana-Act-As': 'Teacher', 'X-Hana-Act-Class': (STATE.actClass && STATE.actClass !== 'ALL') ? STATE.actClass : '' } : {}),
       body: JSON.stringify(body || {})
     }).catch(function () {
       // خطای شبکه (قطعی اینترنت، سرور در دسترس نیست و …) — پیامِ مرورگر انگلیسی است؛ فارسی نمایش می‌دهیم
@@ -355,7 +358,7 @@
     settings: ['تنظیمات', 'حساب، ظاهر، اعلان‌ها و پیکربندیِ سامانه'],
     myclass: ['کلاس من', 'دانش‌آموزان کلاس شما'],
     attendance: ['حضور و غیاب', 'ثبت حضورِ روزانه'],
-    dailyreport: ['گزارش روزانه', 'خلق‌وخو، تغذیه، خواب و فعالیت'],
+    dailyreport: ['گزارش روزانه', 'خلق‌وخو، تغذیه، فعالیت و یادداشتِ مهارتی'],
     messages: ['پیام‌ها', 'گفتگو و اطلاعیه‌ها'],
     growth: ['رشد و مهارت', 'پورتفولیوی مونته‌سوری'],
     skillmap: ['نقشه‌ی مهارت', 'مسیر رشد بر پایه‌ی پیش‌نیازها'],
@@ -377,7 +380,7 @@
   function renderSidebar() {
     var role = STATE.session.role;
     var groups = navConfig(role).map(function (g) {
-      return { group: g.group, items: g.items.filter(function (it) { return !!ROUTES[it.key]; }) };
+      return { group: g.group, items: g.items.filter(function (it) { return !!ROUTES[it.key] && !(STATE.actAsTeacher && it.key === 'mypayslip'); }) };
     }).filter(function (g) { return g.items.length; });
     var gstate = loadGroupState();
     var html = '';
@@ -405,8 +408,9 @@
     nav.innerHTML = html;
 
     qs('sbUserName').textContent = STATE.session.fullName || '—';
-    qs('sbUserRole').textContent = ROLE_LABEL[role] || role;
+    qs('sbUserRole').textContent = STATE.actAsTeacher ? (ROLE_LABEL[STATE.realRole] || '') + ' · در نقشِ معلم' : (ROLE_LABEL[role] || role);
     qs('sbBrandSub').textContent = role === 'Parent' ? 'پنل اولیا' : (role === 'Teacher' ? 'پنل معلم' : 'پنل مدیریت');
+    renderRoleSwitch();
     var av = qs('sbUserAvatar');
     if (STATE.session.imageUrl) av.innerHTML = '<img src="' + escapeHtml(STATE.session.imageUrl) + '" alt="">';
     else av.textContent = initials(STATE.session.fullName);
@@ -648,7 +652,56 @@
    *  راه‌اندازی اولیه
    * ============================================================ */
   var navTimer = null;
-  function clearLocalAuth() { try { localStorage.removeItem('token'); localStorage.removeItem('hana_in'); } catch (e) { /* ignore */ } STATE.token = ''; }
+
+  /* ============================================================
+   *  تغییرِ نقش (مؤسس/مدیر ⇄ معلم)
+   *  فقط نمایش/ثبت را عوض می‌کند؛ سرور نقشِ واقعی را از DB می‌خواند و هدرِ X-Hana-Act-As را فقط برایِ مؤسس/مدیر می‌پذیرد.
+   * ============================================================ */
+  var ACT_KEY = 'hana_act_as', ACT_CLS_KEY = 'hana_act_class';
+  function canActAsTeacher() { var r = STATE.realRole || (STATE.session && STATE.session.role); return r === 'Founder' || r === 'Manager'; }
+  function applyActAsFromStorage() {
+    var role = STATE.session && STATE.session.role;
+    STATE.realRole = role || '';
+    if (role !== 'Founder' && role !== 'Manager') return;
+    var on = false, cls = 'ALL';
+    try { on = sessionStorage.getItem(ACT_KEY) === 'Teacher'; cls = sessionStorage.getItem(ACT_CLS_KEY) || 'ALL'; } catch (e) { /* ignore */ }
+    if (!on) return;
+    STATE.actAsTeacher = true; STATE.actClass = cls;
+    STATE.session.role = 'Teacher';          // فقط برایِ رندرِ رابط؛ سرور role واقعی را نگه می‌دارد
+    document.body.setAttribute('data-act-as', 'teacher');
+  }
+  function setActAs(on, cls) {
+    try {
+      if (on) { sessionStorage.setItem(ACT_KEY, 'Teacher'); sessionStorage.setItem(ACT_CLS_KEY, cls || 'ALL'); }
+      else { sessionStorage.removeItem(ACT_KEY); sessionStorage.removeItem(ACT_CLS_KEY); }
+    } catch (e) { /* ignore */ }
+    location.hash = '#/dashboard';
+    location.reload();                       // پاک‌سازیِ کاملِ کش‌ها و نمای‌ها؛ ساده‌ترین و امن‌ترین راه
+  }
+  function renderRoleSwitch() {
+    var foot = document.querySelector('#sidebar .hn-foot') || document.querySelector('.hn-foot');
+    if (!foot || !canActAsTeacher()) return;
+    var box = qs('hnRoleSwitch');
+    if (!box) { box = document.createElement('div'); box.id = 'hnRoleSwitch'; box.className = 'hn-roleswitch'; foot.parentNode.insertBefore(box, foot); }
+    var realLabel = ROLE_LABEL[STATE.realRole] || STATE.realRole;
+    if (!STATE.actAsTeacher) {
+      box.innerHTML = '<button type="button" class="hn-rs-btn" id="hnRsToTeacher">' + icon('users') + '<span><b>تغییر نقش به معلم</b><small>ثبتِ حضور، گزارش و رشدِ همه‌ی کلاس‌ها</small></span></button>';
+      qs('hnRsToTeacher').addEventListener('click', function () { setActAs(true, 'ALL'); });
+      return;
+    }
+    var opts = '<option value="ALL"' + (STATE.actClass === 'ALL' ? ' selected' : '') + '>همه‌ی کلاس‌ها</option>' +
+      (STATE.classes || []).map(function (c) { return '<option value="' + escapeHtml(c.id) + '"' + (String(c.id) === String(STATE.actClass) ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>'; }).join('');
+    box.innerHTML = '<div class="hn-rs-on"><span class="hn-rs-tag">در نقشِ معلم</span>' +
+      '<label class="hn-rs-cls"><span>کلاس</span><select id="hnRsClass" aria-label="انتخابِ کلاس">' + opts + '</select></label>' +
+      '<button type="button" class="hn-rs-back" id="hnRsBack">' + icon('home') + 'بازگشت به نقشِ ' + escapeHtml(realLabel) + '</button></div>';
+    qs('hnRsClass').addEventListener('change', function () {
+      try { sessionStorage.setItem(ACT_CLS_KEY, this.value || 'ALL'); } catch (e) { /* ignore */ }
+      location.reload();
+    });
+    qs('hnRsBack').addEventListener('click', function () { setActAs(false); });
+  }
+
+  function clearLocalAuth() { try { localStorage.removeItem('token'); localStorage.removeItem('hana_in'); sessionStorage.removeItem(ACT_KEY); sessionStorage.removeItem(ACT_CLS_KEY); } catch (e) { /* ignore */ } STATE.token = ''; }
   function boot() {
     if (!STATE.token) return goToLanding();
     fetch('/api/auth/session', { headers: (STATE.token && STATE.token !== 'cookie') ? { Authorization: 'Bearer ' + STATE.token } : {}, credentials: 'same-origin' })
@@ -658,6 +711,7 @@
         // مهاجرت: سرور کوکیِ HttpOnly را در همین پاسخ داد؛ توکنِ قابل‌خواندن برای JS را پاک کن
         if (STATE.token !== 'cookie') { try { localStorage.removeItem('token'); localStorage.setItem('hana_in', '1'); } catch (e) { /* ignore */ } STATE.token = 'cookie'; }
         STATE.session = session;
+        applyActAsFromStorage();
         // رمزِ اولیه همان کدِ ملی است؛ اگر مدیر/مؤسس این حساب را تازه ساخته یا بازنشانی
         // کرده، سرور MustChangePassword=true می‌فرستد — کاربر را مستقیم به تنظیمات می‌بریم.
         if (session.mustChangePassword) { return showForcedPasswordChange(); } // سرور تا تغییرِ رمز بقیه‌ی API را می‌بندد
@@ -776,7 +830,7 @@
     }
     if (role === 'Teacher') {
       return api('teacher', 'getMyClassInfo', {}).then(function (res) {
-        if (res.success) STATE.myClass = res;
+        if (res.success) { STATE.myClass = res; if (res.classes) { STATE.classes = res.classes; renderRoleSwitch(); } }
         STATE.bootstrapped = true;
       });
     }
@@ -816,7 +870,7 @@
     avatarHtml: avatarHtml, photoPickerHtml: photoPickerHtml, wirePhotoPicker: wirePhotoPicker, showCredentialsModal: showCredentialsModal,
     hxAnimate: hxAnimate, openBulkChargeModal: openBulkChargeModal, sectionTitle: sectionTitle, debounce: debounce, NAV_ALIAS: NAV_ALIAS,
     studentOptionsHtml: studentOptionsHtml,
-    registerSettingsPart: registerSettingsPart
+    registerSettingsPart: registerSettingsPart, renderRoleSwitch: renderRoleSwitch
   };
 
   /* ============================================================
@@ -1325,7 +1379,6 @@
       /* --- گزارشِ روزانه — بزرگ‌ترین و اولین المانِ داشبورد --- */
       var moodInfo = rep && rep.mood ? (DR_MOOD_MAP[rep.mood] || { label: rep.mood, emoji: '🙂' }) : null;
       var mealInfo = rep && rep.meal ? DR_MEALS.filter(function (m) { return m.key === rep.meal; })[0] : null;
-      var sleepInfo = rep && rep.sleep ? DR_SLEEPS.filter(function (m) { return m.key === rep.sleep; })[0] : null;
 
       var dailyHeroHtml = rep ?
         '<section class="hx-daily-hero">' +
@@ -1335,7 +1388,6 @@
             '<div class="hx-daily-txt"><h2>' + (moodInfo ? escapeHtml(moodInfo.label) : 'حال‌وهوای خوبی داشت') + '</h2>' +
               '<div class="hx-daily-rows">' +
                 (mealInfo ? '<span>🍽 ' + escapeHtml(mealInfo.label) + '</span>' : '') +
-                (sleepInfo ? '<span>😴 ' + escapeHtml(sleepInfo.label) + '</span>' : '') +
               '</div></div>' +
           '</div>' +
           (rep.activities ? '<p class="hx-daily-note"><b>فعالیت‌های امروز: </b>' + escapeHtml(rep.activities) + '</p>' : '') +
@@ -3256,7 +3308,7 @@
   function mcRenderDailyReportTab(body, s) {
     api('dailyReport', 'getDailyReportForDate', { studentId: s.id, dateStr: attState.date }).then(function (res) {
       var entry = res && res.report;
-      var d = { mood: entry ? entry.mood : '', meal: entry ? entry.meal : '', sleep: entry ? entry.sleep : '', activities: entry ? entry.activities : '', skillsNotes: entry ? entry.skillsNotes : '' };
+      var d = { mood: entry ? entry.mood : '', meal: entry ? entry.meal : '', activities: entry ? entry.activities : '', skillsNotes: entry ? entry.skillsNotes : '' };
       body.innerHTML =
         '<p class="mc-hint">گزارشِ تاریخِ ' + escapeHtml(jd(attState.date)) + ' — ' + (entry ? 'قبلاً ثبت شده؛ می‌توانید ویرایش کنید.' : 'هنوز ثبت نشده.') + '</p>' +
         '<div class="field"><label>خلق و خو</label><div class="hp-hf-mood-row">' + DR_MOODS.map(function (m) {
@@ -3264,14 +3316,11 @@
         }).join('') + '</div></div>' +
         '<div class="field"><label>تغذیه</label><div class="pill-tabs" style="flex-wrap:wrap;height:auto;justify-content:flex-start">' +
           DR_MEALS.map(function (x) { return '<button type="button" class="pill-tab' + (x.key === d.meal ? ' active' : '') + '" data-mc-meal="' + x.key + '">' + escapeHtml(x.label) + '</button>'; }).join('') + '</div></div>' +
-        '<div class="field"><label>خواب</label><div class="pill-tabs" style="flex-wrap:wrap;height:auto;justify-content:flex-start">' +
-          DR_SLEEPS.map(function (x) { return '<button type="button" class="pill-tab' + (x.key === d.sleep ? ' active' : '') + '" data-mc-sleep="' + x.key + '">' + escapeHtml(x.label) + '</button>'; }).join('') + '</div></div>' +
         '<div class="field"><label>فعالیت‌هایِ امروز</label><textarea id="mc_activities" rows="2">' + escapeHtml(d.activities) + '</textarea></div>' +
         '<div class="field"><label>یادداشتِ مهارتی</label><textarea id="mc_skills" rows="2">' + escapeHtml(d.skillsNotes) + '</textarea></div>' +
         '<div class="mc-sheet-acts"><button type="button" class="btn btn-primary" id="mcSaveReport">' + icon('checkCirc') + ' ذخیره‌ی گزارش</button></div>';
       onView('[data-mc-mood]', 'click', function (e) { d.mood = e.currentTarget.getAttribute('data-mc-mood'); body.querySelectorAll('[data-mc-mood]').forEach(function (b) { b.classList.remove('active'); }); e.currentTarget.classList.add('active'); });
       onView('[data-mc-meal]', 'click', function (e) { d.meal = e.currentTarget.getAttribute('data-mc-meal'); body.querySelectorAll('[data-mc-meal]').forEach(function (b) { b.classList.remove('active'); }); e.currentTarget.classList.add('active'); });
-      onView('[data-mc-sleep]', 'click', function (e) { d.sleep = e.currentTarget.getAttribute('data-mc-sleep'); body.querySelectorAll('[data-mc-sleep]').forEach(function (b) { b.classList.remove('active'); }); e.currentTarget.classList.add('active'); });
       qs('mcSaveReport').addEventListener('click', function () {
         d.activities = qs('mc_activities').value.trim(); d.skillsNotes = qs('mc_skills').value.trim();
         api('dailyReport', 'saveDailyReportsBulk', { dateStr: attState.date, entries: [{ studentId: s.id, form: d }] }).then(function (r) {
@@ -3462,7 +3511,7 @@
     PublishDate: 'تاریخ انتشار', Author: 'نویسنده', Token: 'توکن', ExpiresAt: 'تاریخ انقضا',
     LogID: 'شناسه رخداد', Action: 'عملیات', Timestamp: 'زمان', Details: 'جزئیات',
     AttendanceID: 'شناسه حضور', Date: 'تاریخ', RecordedBy: 'ثبت‌شده توسط', ReportID: 'شناسه گزارش',
-    Mood: 'حال‌وهوا', Meal: 'وعده غذایی', Sleep: 'خواب', Activities: 'فعالیت‌ها',
+    Mood: 'حال‌وهوا', Meal: 'وعده غذایی', Activities: 'فعالیت‌ها',
     SkillsNotes: 'یادداشت مهارت‌ها', FeedbackID: 'شناسه بازخورد', Traits: 'ویژگی‌ها',
     EnrollmentID: 'شناسه ثبت‌نام', Course: 'دوره', SubmittedAt: 'تاریخ ارسال',
     TuitionID: 'شناسه شهریه', Amount: 'مبلغ', DueDate: 'سررسید', CreatedBy: 'ایجادشده توسط',
@@ -3843,7 +3892,7 @@
           wrap.style.display = '';
           qs('a_scopeIdLabel').textContent = val === 'Class' ? 'انتخابِ کلاس' : 'انتخابِ دانش‌آموز';
           if (val === 'Class') {
-            qs('a_scopeId').innerHTML = role === 'Teacher' ?
+            qs('a_scopeId').innerHTML = (role === 'Teacher' && STATE.myClass.classId !== 'ALL') ?
               ('<option value="' + STATE.myClass.classId + '">' + escapeHtml(STATE.myClass.className) + '</option>') : classOptionsHtml();
           } else if (role === 'Teacher') {
             qs('a_scopeId').innerHTML = '<option value="">در حال بارگذاری…</option>';
@@ -3884,9 +3933,6 @@
     { key: 'Full', label: 'کامل خورد' }, { key: 'Partial', label: 'تا حدی خورد' },
     { key: 'Little', label: 'کم خورد' }, { key: 'None', label: 'میل نکرد' }
   ];
-  var DR_SLEEPS = [
-    { key: 'Good', label: 'خوب خوابید' }, { key: 'Partial', label: 'کمی خوابید' }, { key: 'None', label: 'نخوابید' }
-  ];
   var drState = { date: (window.__localIsoDate ? window.__localIsoDate() : new Date().toISOString().slice(0, 10)) };
 
   ROUTES.dailyreport = function (view) {
@@ -3901,9 +3947,9 @@
    * ============================================================ */
   var DRB = { q: '', sel: {}, exp: {}, draft: {}, orig: {} };
 
-  function drEmptyEntry() { return { mood: '', meal: '', sleep: '', activities: '', skillsNotes: '' }; }
-  function drIsEmpty(d) { return !d.mood && !d.meal && !d.sleep && !String(d.activities || '').trim() && !String(d.skillsNotes || '').trim(); }
-  function drSame(a, b) { return a.mood === b.mood && a.meal === b.meal && a.sleep === b.sleep && (a.activities || '') === (b.activities || '') && (a.skillsNotes || '') === (b.skillsNotes || ''); }
+  function drEmptyEntry() { return { mood: '', meal: '', activities: '', skillsNotes: '' }; }
+  function drIsEmpty(d) { return !d.mood && !d.meal && !String(d.activities || '').trim() && !String(d.skillsNotes || '').trim(); }
+  function drSame(a, b) { return a.mood === b.mood && a.meal === b.meal && (a.activities || '') === (b.activities || '') && (a.skillsNotes || '') === (b.skillsNotes || ''); }
   function drStatusOf(id) {
     var d = DRB.draft[id] || drEmptyEntry(), o = DRB.orig[id];
     if (o && drSame(d, o)) return { label: 'ثبت‌شده', tone: '' };
@@ -3920,8 +3966,8 @@
       DRB.sel = {}; DRB.exp = {}; DRB.draft = {}; DRB.orig = {};
       (c.students || []).forEach(function (s) {
         var r = reports[s.id];
-        var entry = r ? { mood: r.mood, meal: r.meal, sleep: r.sleep, activities: r.activities, skillsNotes: r.skillsNotes } : drEmptyEntry();
-        DRB.draft[s.id] = { mood: entry.mood, meal: entry.meal, sleep: entry.sleep, activities: entry.activities, skillsNotes: entry.skillsNotes };
+        var entry = r ? { mood: r.mood, meal: r.meal, activities: r.activities, skillsNotes: r.skillsNotes } : drEmptyEntry();
+        DRB.draft[s.id] = { mood: entry.mood, meal: entry.meal, activities: entry.activities, skillsNotes: entry.skillsNotes };
         DRB.orig[s.id] = r ? entry : null;
       });
       renderTeacherDailyReportBoard(view, c);
@@ -3936,9 +3982,6 @@
   function drMealBtns(id, cur) {
     return DR_MEALS.map(function (x) { return '<button type="button" class="pill-tab' + (x.key === cur ? ' active' : '') + '" data-dr-meal="' + id + '|' + x.key + '">' + escapeHtml(x.label) + '</button>'; }).join('');
   }
-  function drSleepBtns(id, cur) {
-    return DR_SLEEPS.map(function (x) { return '<button type="button" class="pill-tab' + (x.key === cur ? ' active' : '') + '" data-dr-sleep="' + id + '|' + x.key + '">' + escapeHtml(x.label) + '</button>'; }).join('');
-  }
 
   function drSummaryChip(d) {
     if (drIsEmpty(d)) return '<span class="dr-sum muted">هنوز چیزی وارد نشده</span>';
@@ -3946,7 +3989,6 @@
     var bits = [];
     if (m) bits.push(m.emoji + ' ' + m.label);
     var meal = DR_MEALS.filter(function (x) { return x.key === d.meal; })[0]; if (meal) bits.push('🍽️ ' + meal.label);
-    var sleep = DR_SLEEPS.filter(function (x) { return x.key === d.sleep; })[0]; if (sleep) bits.push('😴 ' + sleep.label);
     return '<span class="dr-sum">' + bits.map(escapeHtml).join(' · ') + '</span>' + (d.activities ? '<span class="dr-sum-note">' + escapeHtml(d.activities) + '</span>' : '');
   }
 
@@ -3964,7 +4006,6 @@
       '<div class="dr-card-body">' +
         '<div class="field"><label>خلق و خو</label><div class="hp-hf-mood-row">' + drMoodBtns(id, d.mood) + '</div></div>' +
         '<div class="field"><label>تغذیه</label><div class="pill-tabs" style="flex-wrap:wrap;height:auto;justify-content:flex-start">' + drMealBtns(id, d.meal) + '</div></div>' +
-        '<div class="field"><label>خواب</label><div class="pill-tabs" style="flex-wrap:wrap;height:auto;justify-content:flex-start">' + drSleepBtns(id, d.sleep) + '</div></div>' +
         '<div class="field"><label>فعالیت‌های امروز</label><textarea data-dr-act="' + id + '" rows="2" placeholder="مثلاً: کاردستی، نقاشی، بازی گروهی…">' + escapeHtml(d.activities) + '</textarea></div>' +
         '<div class="field"><label>یادداشت مهارتی (اختیاری)</label><textarea data-dr-skill="' + id + '" rows="2">' + escapeHtml(d.skillsNotes) + '</textarea></div>' +
         '<div class="dr-card-acts"><button type="button" class="btn btn-sm btn-primary" data-dr-savecard="' + id + '">' + icon('checkCirc') + ' ذخیره‌ی همین دانش‌آموز</button></div>' +
@@ -3998,7 +4039,6 @@
       (selCount ? '<div class="dr-bulkbar"><b>اعمال به ' + fa(selCount) + ' دانش‌آموزِ انتخاب‌شده:</b>' +
         '<div class="hp-hf-mood-row sm">' + DR_MOODS.map(function (m) { return '<button type="button" class="hp-hf-mood-btn sm" data-dr-bulk-mood="' + m.key + '"><span class="hp-emoji">' + m.emoji + '</span>' + escapeHtml(m.label) + '</button>'; }).join('') + '</div>' +
         '<div class="pill-tabs" style="flex-wrap:wrap;height:auto;justify-content:flex-start">' + DR_MEALS.map(function (x) { return '<button type="button" class="pill-tab" data-dr-bulk-meal="' + x.key + '">' + escapeHtml(x.label) + '</button>'; }).join('') + '</div>' +
-        '<div class="pill-tabs" style="flex-wrap:wrap;height:auto;justify-content:flex-start">' + DR_SLEEPS.map(function (x) { return '<button type="button" class="pill-tab" data-dr-bulk-sleep="' + x.key + '">' + escapeHtml(x.label) + '</button>'; }).join('') + '</div>' +
       '</div>' : '') +
       '<div class="dr-list">' + (visible.length ? visible.map(drCardHtml).join('') : hxEmpty('users', 'موردی یافت نشد', 'جست‌وجو را تغییر دهید.')) + '</div>' +
       (dirty.length ? '<div class="dr-savebar"><span>' + fa(dirty.length) + ' گزارشِ ذخیره‌نشده</span><button type="button" class="btn btn-primary" id="drSaveAll">' + icon('checkCirc') + ' ذخیره‌ی همه</button></div>' : '');
@@ -4015,13 +4055,11 @@
     onView('[data-dr-toggle]', 'click', function (e) { var id = e.currentTarget.getAttribute('data-dr-toggle'); DRB.exp[id] = !DRB.exp[id]; renderTeacherDailyReportBoard(view, c); });
     onView('[data-dr-mood]', 'click', function (e) { var p = e.currentTarget.getAttribute('data-dr-mood').split('|'); DRB.draft[p[0]].mood = p[1]; renderTeacherDailyReportBoard(view, c); });
     onView('[data-dr-meal]', 'click', function (e) { var p = e.currentTarget.getAttribute('data-dr-meal').split('|'); DRB.draft[p[0]].meal = p[1]; renderTeacherDailyReportBoard(view, c); });
-    onView('[data-dr-sleep]', 'click', function (e) { var p = e.currentTarget.getAttribute('data-dr-sleep').split('|'); DRB.draft[p[0]].sleep = p[1]; renderTeacherDailyReportBoard(view, c); });
     onView('[data-dr-act]', 'change', function (e) { var id = e.currentTarget.getAttribute('data-dr-act'); DRB.draft[id].activities = e.currentTarget.value; renderTeacherDailyReportBoard(view, c); });
     onView('[data-dr-skill]', 'change', function (e) { var id = e.currentTarget.getAttribute('data-dr-skill'); DRB.draft[id].skillsNotes = e.currentTarget.value; renderTeacherDailyReportBoard(view, c); });
 
     onView('[data-dr-bulk-mood]', 'click', function (e) { var k = e.currentTarget.getAttribute('data-dr-bulk-mood'); Object.keys(DRB.sel).forEach(function (id) { if (DRB.sel[id]) DRB.draft[id].mood = k; }); renderTeacherDailyReportBoard(view, c); });
     onView('[data-dr-bulk-meal]', 'click', function (e) { var k = e.currentTarget.getAttribute('data-dr-bulk-meal'); Object.keys(DRB.sel).forEach(function (id) { if (DRB.sel[id]) DRB.draft[id].meal = k; }); renderTeacherDailyReportBoard(view, c); });
-    onView('[data-dr-bulk-sleep]', 'click', function (e) { var k = e.currentTarget.getAttribute('data-dr-bulk-sleep'); Object.keys(DRB.sel).forEach(function (id) { if (DRB.sel[id]) DRB.draft[id].sleep = k; }); renderTeacherDailyReportBoard(view, c); });
 
     onView('[data-dr-savecard]', 'click', function (e) { drSaveEntries(view, [e.currentTarget.getAttribute('data-dr-savecard')]); });
     var saveAll = qs('drSaveAll'); if (saveAll) saveAll.addEventListener('click', function () { drSaveEntries(view, dirty); });
@@ -4057,7 +4095,6 @@
             '</div>' +
             '<div class="meta" style="margin-top:8px;gap:14px">' +
               (r.mealLabel ? '<span>🍽️ ' + escapeHtml(r.mealLabel) + '</span>' : '') +
-              (r.sleepLabel ? '<span>😴 ' + escapeHtml(r.sleepLabel) + '</span>' : '') +
             '</div>' +
             (r.activities ? '<p style="font-size:12.5px;color:var(--ink-soft);margin:10px 0 0;line-height:1.9"><b style="color:var(--ink)">فعالیت‌ها:</b> ' + escapeHtml(r.activities) + '</p>' : '') +
             (r.narrative ? '<p class="hx-daily-story">' + escapeHtml(r.narrative) + '</p>' : '') + (r.homeTip ? '<p class="hx-daily-tip"><span>🏡</span><b>پیشنهادِ امشب در خانه</b>' + escapeHtml(r.homeTip) + '</p>' : '') + (r.skillsNotes ? '<p style="font-size:12.5px;color:var(--ink-soft);margin:6px 0 0;line-height:1.9"><b style="color:var(--ink)">یادداشت:</b> ' + escapeHtml(r.skillsNotes) + '</p>' : '') +
@@ -5306,7 +5343,7 @@
           wrap.style.display = '';
           qs('au_scopeIdLabel').textContent = val === 'Class' ? 'انتخابِ کلاس' : 'انتخابِ دانش‌آموز';
           if (val === 'Class') {
-            qs('au_scopeId').innerHTML = mode === 'teacher' ? ('<option value="' + STATE.myClass.classId + '">' + escapeHtml(STATE.myClass.className) + '</option>') : classOptionsHtml();
+            qs('au_scopeId').innerHTML = (mode === 'teacher' && STATE.myClass.classId !== 'ALL') ? ('<option value="' + STATE.myClass.classId + '">' + escapeHtml(STATE.myClass.className) + '</option>') : classOptionsHtml();
           } else {
             qs('au_scopeId').innerHTML = '<option value="">در حال بارگذاری…</option>';
             api('album', 'getStudentsForAlbumPicker', {}).then(function (res) {

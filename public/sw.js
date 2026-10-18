@@ -15,7 +15,7 @@
  *     (panel-offline-attendance.js) با IndexedDB مدیریت می‌شود، نه این‌جا؛
  *     چون آن لایه به دیتای واقعی/اعتبارسنجی دسترسی دارد و امن‌تر است.
  */
-const SHELL_CACHE = 'hana-shell-v31';
+const SHELL_CACHE = 'hana-shell-v36';
 const SHELL_ASSETS = [
   '/panel.html',
   '/manifest.webmanifest', '/favicon.ico', '/images/logo-mark.png', '/images/icon.svg',

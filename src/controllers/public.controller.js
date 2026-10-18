@@ -6,7 +6,6 @@ const { parseAnyDate } = require('../utils/jalali');
 
 const MOOD_EMOJI = { Happy: '😊', Calm: '🙂', Tired: '😴', Upset: '😕', Sick: '🤒' };
 const MEAL_LABEL = { Full: 'کامل میل شد 🍽️', Partial: 'تا حدی میل شد', Little: 'کم میل شد', None: 'میل نکرد' };
-const SLEEP_LABEL = { Good: 'خوب خوابید 😴', Partial: 'کمی خوابید', None: 'نخوابید' };
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -43,7 +42,6 @@ function mapPublicReport(pick) {
     studentName: student ? student.FullName : '',
     moodEmoji: MOOD_EMOJI[pick.Mood] || '🙂',
     meal: MEAL_LABEL[pick.Meal] || '',
-    sleep: SLEEP_LABEL[pick.Sleep] || '',
     note: pick.Narrative || pick.Activities || pick.SkillsNotes || '',
     className: cls ? cls.ClassName : ''
   };

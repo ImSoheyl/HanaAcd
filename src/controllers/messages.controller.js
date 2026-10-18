@@ -8,7 +8,7 @@
 const db = require('../db');
 const { newId } = require('../utils/crypto');
 const { logAction } = require('../utils/log');
-const { teacherOwnClassId, studentClassId } = require('../utils/classHelpers');
+const { teacherOwnClassId, studentClassId, teacherScopeStudents } = require('../utils/classHelpers');
 const { getParentChildrenList, isParentOfStudent } = require('../utils/parent');
 const { findStudentName } = require('../utils/finance');
 const { presenceMap, isOnline, lastActiveOf } = require('../utils/presence');
@@ -529,9 +529,7 @@ function deleteAnnouncement(req, res) {
 
 function getMyClassStudentsForAnnouncement(req, res) {
   try {
-    const classId = teacherOwnClassId(req.session.linkedId);
-    if (!classId) return res.json({ success: true, students: [] });
-    const students = db.filter('Students', (s) => s.ClassID === classId && s.Status === 'Active').map((s) => ({ id: s.StudentID, fullName: s.FullName }));
+    const students = teacherScopeStudents(req.session, (s) => s.Status === 'Active').map((s) => ({ id: s.StudentID, fullName: s.FullName }));
     res.json({ success: true, students });
   } catch (err) {
     res.json({ success: false, message: `خطای سیستمی: ${err.message}`, students: [] });

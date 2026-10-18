@@ -14,10 +14,13 @@ function isParentOfStudent(parentUserId, studentId) {
 
 /** فهرست همه‌ی فرزندانِ یک ولی (فعال + غیرفعال)، مرتب‌شده: فعال‌ها ابتدا */
 function getParentChildrenList(parentUserId) {
+  const { effectiveChildImage } = require('./profilePhotos');
+  const parentUser = db.find('Users', (u) => String(u.UserID) === String(parentUserId));
+  const kidRows = db.filter('Students', (s) => String(s.ParentUserID) === String(parentUserId));
   const classNameById = Object.fromEntries(db.all('Classes').map((c) => [c.ClassID, c.ClassName]));
-  const out = db.filter('Students', (s) => String(s.ParentUserID) === String(parentUserId)).map((s) => ({
+  const out = kidRows.map((s) => ({
     id: s.StudentID, fullName: s.FullName, classId: s.ClassID,
-    className: classNameById[s.ClassID] || '—', status: s.Status, imageUrl: s.ImageUrl || ''
+    className: classNameById[s.ClassID] || '—', status: s.Status, imageUrl: effectiveChildImage(s, parentUser, kidRows)
   }));
   out.sort((a, b) => {
     if (a.status !== b.status) return a.status === 'Active' ? -1 : 1;

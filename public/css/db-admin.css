@@ -978,3 +978,7 @@ button.rel-card:hover { border-color: var(--accent-line); background: var(--acce
   .wz-list { max-height: 36vh; }
   .wz-hint { display: none; }
 }
+
+/* ردیفِ جدولِ سیستمی در «فضا و سلامت» (قابل‌باز‌شدن نیست) */
+.st-table tr.sys-row { cursor: default; }
+.st-table tr.sys-row .chip { font-size: 10px; margin-inline-start: 4px; }

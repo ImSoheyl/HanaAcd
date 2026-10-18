@@ -1,6 +1,6 @@
 /**
  * قالبِ «گزارشِ هفتگیِ فرزند» برای اولیا — خلاصه‌ی ۷ روزِ اخیر:
- * گزارش‌های روزانه (حال‌وهوا/وعده/خواب/فعالیت)، حضور و غیاب، و ثبت‌های رشد.
+ * گزارش‌های روزانه (حال‌وهوا/وعده/فعالیت)، حضور و غیاب، و ثبت‌های رشد.
  * از همان زبانِ بصریِ growthDoc.js پیروی می‌کند تا سندهای مدرسه یک‌دست بمانند.
  */
 /* eslint-disable */
@@ -22,7 +22,6 @@ function jWeekday(date) {
 
 const MOOD_MAP = { Happy: { label: 'شاد و سرحال', emoji: '😊' }, Calm: { label: 'آرام', emoji: '🙂' }, Tired: { label: 'خسته', emoji: '😴' }, Upset: { label: 'ناراحت', emoji: '😕' }, Sick: { label: 'بی‌حال/بیمار', emoji: '🤒' } };
 const MEAL_MAP = { Full: 'کامل میل شد', Partial: 'تا حدی میل شد', Little: 'کم میل شد', None: 'میل نکرد' };
-const SLEEP_MAP = { Good: 'خوب خوابید', Partial: 'کمی خوابید', None: 'نخوابید' };
 const AREA_MAP = { PracticalLife: { label: 'زندگیِ عملی', icon: '🧺' }, Sensorial: { label: 'حسی', icon: '🧩' }, Math: { label: 'ریاضی', icon: '🔢' }, Language: { label: 'زبان', icon: '📖' }, Culture: { label: 'فرهنگ و علوم', icon: '🌍' } };
 
 function buildWeeklyReportHtml_(data) {
@@ -43,7 +42,6 @@ function buildWeeklyReportHtml_(data) {
     const rows = [];
     if (mood) rows.push('<span>' + mood.emoji + ' ' + escapeHtml(mood.label) + '</span>');
     if (d.meal && MEAL_MAP[d.meal]) rows.push('<span>🍽 ' + escapeHtml(MEAL_MAP[d.meal]) + '</span>');
-    if (d.sleep && SLEEP_MAP[d.sleep]) rows.push('<span>😴 ' + escapeHtml(SLEEP_MAP[d.sleep]) + '</span>');
     return '<div class="wr-day">' +
       '<div class="wr-day-head"><b>' + escapeHtml(jWeekday(d.date)) + '</b><span>' + jShort(d.date) + '</span></div>' +
       (rows.length ? '<div class="wr-day-rows">' + rows.join('') + '</div>' : '<div class="wr-day-rows wr-empty">گزارشی ثبت نشده</div>') +

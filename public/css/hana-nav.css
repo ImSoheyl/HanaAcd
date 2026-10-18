@@ -367,3 +367,35 @@
   background: #FFFFFF !important; box-shadow: 0 18px 44px -16px rgba(18, 48, 35, .45), 0 0 0 1px rgba(0, 0, 0, .05) !important;
 }
 .boot-screen .boot-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+
+/* ===== تغییر نقش مؤسس/مدیر ⇄ معلم ===== */
+.hn-roleswitch { padding: 10px 14px 0; }
+.hn-rs-btn {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: right; cursor: pointer;
+  padding: 10px 12px; border-radius: 14px; border: 1px dashed rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .06); color: inherit; font: inherit;
+}
+.hn-rs-btn:hover { background: rgba(255, 255, 255, .12); }
+.hn-rs-btn svg { width: 20px; height: 20px; flex: none; }
+.hn-rs-btn span { display: grid; gap: 2px; }
+.hn-rs-btn b { font-size: 13px; font-weight: 700; }
+.hn-rs-btn small { font-size: 11px; opacity: .72; }
+.hn-rs-on {
+  display: grid; gap: 8px; padding: 10px 12px; border-radius: 14px;
+  background: rgba(244, 196, 94, .16); border: 1px solid rgba(244, 196, 94, .45);
+}
+.hn-rs-tag { font-size: 11px; font-weight: 800; color: #F4C45E; letter-spacing: .2px; }
+.hn-rs-cls { display: grid; gap: 4px; font-size: 11px; opacity: .9; }
+.hn-rs-cls select {
+  width: 100%; height: 38px; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 13px;
+  border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .22); color: inherit;
+}
+.hn-rs-cls select option { color: #1d2b25; background: #fff; }
+.hn-rs-back {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; border-radius: 10px; cursor: pointer;
+  border: 0; background: rgba(255, 255, 255, .14); color: inherit; font: inherit; font-size: 12.5px; font-weight: 700;
+}
+.hn-rs-back:hover { background: rgba(255, 255, 255, .24); }
+.hn-rs-back svg { width: 16px; height: 16px; }
+body[data-act-as="teacher"] .topbar { box-shadow: inset 0 3px 0 #F4C45E; }

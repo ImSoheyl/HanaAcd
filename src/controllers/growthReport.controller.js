@@ -10,7 +10,7 @@ const { isAlbumLive } = require('../utils/albumStatus');
 const db = require('../db');
 const { newId } = require('../utils/crypto');
 const { logAction } = require('../utils/log');
-const { teacherOwnClassId, studentClassId } = require('../utils/classHelpers');
+const { teacherOwnClassId, studentClassId, isTeacherLike } = require('../utils/classHelpers');
 const { isParentOfStudent } = require('../utils/parent');
 const { KEYS, isFeatureEnabled } = require('../utils/settings');
 const { dateToClientStr } = require('../utils/jalali');
@@ -449,7 +449,7 @@ function reportIdsFrom(req) {
 
 /** POST /api/growthReport/submitGrowthReportsBulk { reportIds } — پیش‌نویس‌ها را یک‌جا برایِ تاییدِ مدیریت می‌فرستد */
 function submitGrowthReportsBulk(req, res) {
-  if (req.session.role !== 'Teacher') return res.json({ success: false, message: 'فقط معلم می‌تواند ارسال کند.' });
+  if (!isTeacherLike(req.session)) return res.json({ success: false, message: 'فقط معلم می‌تواند ارسال کند.' });
   const ids = reportIdsFrom(req);
   if (!ids.length) return res.json({ success: false, message: 'کارنامه‌ای انتخاب نشده است.' });
   const submitted = [], failed = [];
@@ -472,7 +472,7 @@ function submitGrowthReportsBulk(req, res) {
 
 /** POST /api/growthReport/withdrawGrowthReports { reportIds } — «بازگردانیِ ارسال»: در انتظارِ تایید ← پیش‌نویس */
 function withdrawGrowthReports(req, res) {
-  if (req.session.role !== 'Teacher') return res.json({ success: false, message: 'دسترسی مجاز نیست.' });
+  if (!isTeacherLike(req.session)) return res.json({ success: false, message: 'دسترسی مجاز نیست.' });
   const ids = reportIdsFrom(req);
   const withdrawn = [], failed = [];
   try {
@@ -492,7 +492,7 @@ function withdrawGrowthReports(req, res) {
 
 /** POST /api/growthReport/deleteGrowthReportDrafts { reportIds } — فقط پیش‌نویس؛ برایِ «بازگردانیِ» ساختِ خودکار */
 function deleteGrowthReportDrafts(req, res) {
-  if (req.session.role !== 'Teacher') return res.json({ success: false, message: 'دسترسی مجاز نیست.' });
+  if (!isTeacherLike(req.session)) return res.json({ success: false, message: 'دسترسی مجاز نیست.' });
   const ids = reportIdsFrom(req);
   const deleted = [], failed = [];
   try {

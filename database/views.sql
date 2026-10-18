@@ -19,7 +19,9 @@ SELECT
   JSON_VALUE(`Data`, '$.ProfileImageUrl') AS `ProfileImageUrl`,
   JSON_VALUE(`Data`, '$.FailedLoginCount') AS `FailedLoginCount`,
   JSON_VALUE(`Data`, '$.LockedUntil') AS `LockedUntil`,
-  JSON_VALUE(`Data`, '$.MustChangePassword') AS `MustChangePassword`
+  JSON_VALUE(`Data`, '$.MustChangePassword') AS `MustChangePassword`,
+  JSON_VALUE(`Data`, '$.ProfilePhotoSource') AS `ProfilePhotoSource`,
+  JSON_VALUE(`Data`, '$.ChildPhotoFromParent') AS `ChildPhotoFromParent`
 FROM `Users`;
 
 CREATE OR REPLACE VIEW `vw_Classes` AS
@@ -295,7 +297,9 @@ SELECT
   JSON_VALUE(`Data`, '$.SkillsNotes') AS `SkillsNotes`,
   NULLIF(JSON_VALUE(`Data`, '$.TeacherID'), '') AS `TeacherID`,
   CASE WHEN JSON_VALUE(`Data`, '$.CreatedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.CreatedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `CreatedAt`,
-  JSON_VALUE(`Data`, '$.PublicVisible') AS `PublicVisible`
+  JSON_VALUE(`Data`, '$.PublicVisible') AS `PublicVisible`,
+  JSON_VALUE(`Data`, '$.Narrative') AS `Narrative`,
+  JSON_VALUE(`Data`, '$.HomeTip') AS `HomeTip`
 FROM `Reports`;
 
 CREATE OR REPLACE VIEW `vw_HomeFeedback` AS
@@ -382,6 +386,27 @@ SELECT
   CASE WHEN JSON_VALUE(`Data`, '$.UpdatedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.UpdatedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `UpdatedAt`,
   JSON_VALUE(`Data`, '$.UpdatedBy') AS `UpdatedBy`
 FROM `SkillPortfolio`;
+
+CREATE OR REPLACE VIEW `vw_SkillPrereq` AS
+SELECT
+  JSON_VALUE(`Data`, '$.RowID') AS `RowID`,
+  JSON_VALUE(`Data`, '$.SkillKey') AS `SkillKey`,
+  JSON_VALUE(`Data`, '$.ReqKey') AS `ReqKey`,
+  JSON_VALUE(`Data`, '$.Kind') AS `Kind`,
+  CASE WHEN JSON_VALUE(`Data`, '$.UpdatedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.UpdatedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `UpdatedAt`,
+  JSON_VALUE(`Data`, '$.UpdatedBy') AS `UpdatedBy`
+FROM `SkillPrereq`;
+
+CREATE OR REPLACE VIEW `vw_SkillHistory` AS
+SELECT
+  JSON_VALUE(`Data`, '$.RowID') AS `RowID`,
+  NULLIF(JSON_VALUE(`Data`, '$.StudentID'), '') AS `StudentID`,
+  JSON_VALUE(`Data`, '$.SkillKey') AS `SkillKey`,
+  JSON_VALUE(`Data`, '$.FromStatus') AS `FromStatus`,
+  JSON_VALUE(`Data`, '$.ToStatus') AS `ToStatus`,
+  CASE WHEN JSON_VALUE(`Data`, '$.At') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.At'), 1, 19), 'T', ' ') AS DATETIME) END AS `At`,
+  JSON_VALUE(`Data`, '$.By') AS `By`
+FROM `SkillHistory`;
 
 CREATE OR REPLACE VIEW `vw_GrowthLogs` AS
 SELECT
@@ -565,11 +590,21 @@ SELECT
   CASE WHEN JSON_VALUE(`Data`, '$.ParentEditedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.ParentEditedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `ParentEditedAt`
 FROM `GrowthReports`;
 
+CREATE OR REPLACE VIEW `vw_NotifyLinks` AS
+SELECT
+  JSON_VALUE(`Data`, '$.LinkID') AS `LinkID`,
+  NULLIF(JSON_VALUE(`Data`, '$.UserID'), '') AS `UserID`,
+  JSON_VALUE(`Data`, '$.Channel') AS `Channel`,
+  NULLIF(JSON_VALUE(`Data`, '$.ChatID'), '') AS `ChatID`,
+  CASE WHEN JSON_VALUE(`Data`, '$.LinkedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.LinkedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `LinkedAt`
+FROM `NotifyLinks`;
+
 CREATE OR REPLACE VIEW `vw_Signatures` AS
 SELECT
   JSON_VALUE(`Data`, '$.UserID') AS `UserID`,
   JSON_VALUE(`Data`, '$.SignatureUrl') AS `SignatureUrl`,
-  CASE WHEN JSON_VALUE(`Data`, '$.UpdatedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.UpdatedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `UpdatedAt`
+  CASE WHEN JSON_VALUE(`Data`, '$.UpdatedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.UpdatedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `UpdatedAt`,
+  JSON_VALUE(`Data`, '$.Mode') AS `Mode`
 FROM `Signatures`;
 
 CREATE OR REPLACE VIEW `vw_ContractSignatures` AS
@@ -580,7 +615,10 @@ SELECT
   NULLIF(JSON_VALUE(`Data`, '$.SignedByUserId'), '') AS `SignedByUserId`,
   JSON_VALUE(`Data`, '$.SignedByName') AS `SignedByName`,
   JSON_VALUE(`Data`, '$.SignatureUrlSnapshot') AS `SignatureUrlSnapshot`,
-  CASE WHEN JSON_VALUE(`Data`, '$.SignedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.SignedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `SignedAt`
+  CASE WHEN JSON_VALUE(`Data`, '$.SignedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.SignedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `SignedAt`,
+  JSON_VALUE(`Data`, '$.StaffSignatureSnapshot') AS `StaffSignatureSnapshot`,
+  JSON_VALUE(`Data`, '$.StaffStampSnapshot') AS `StaffStampSnapshot`,
+  JSON_VALUE(`Data`, '$.StaffFrozen') AS `StaffFrozen`
 FROM `ContractSignatures`;
 
 CREATE OR REPLACE VIEW `vw_ConsentForms` AS
@@ -627,7 +665,10 @@ SELECT
   CASE WHEN JSON_VALUE(`Data`, '$.ViewedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.ViewedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `ViewedAt`,
   JSON_VALUE(`Data`, '$.ClauseAcks') AS `ClauseAcks`,
   CASE WHEN JSON_VALUE(`Data`, '$.RemindedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.RemindedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `RemindedAt`,
-  JSON_VALUE(`Data`, '$.RemindCount') AS `RemindCount`
+  JSON_VALUE(`Data`, '$.RemindCount') AS `RemindCount`,
+  JSON_VALUE(`Data`, '$.StaffSignatureSnapshot') AS `StaffSignatureSnapshot`,
+  JSON_VALUE(`Data`, '$.StaffStampSnapshot') AS `StaffStampSnapshot`,
+  JSON_VALUE(`Data`, '$.StaffFrozen') AS `StaffFrozen`
 FROM `ConsentSignatures`;
 
 CREATE OR REPLACE VIEW `vw_ConsentTemplates` AS
@@ -690,4 +731,87 @@ SELECT
   JSON_VALUE(`Data`, '$.UserAgent') AS `UserAgent`,
   CASE WHEN JSON_VALUE(`Data`, '$.CreatedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.CreatedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `CreatedAt`
 FROM `PushSubscriptions`;
+
+CREATE OR REPLACE VIEW `vw_PickupPeople` AS
+SELECT
+  JSON_VALUE(`Data`, '$.PersonID') AS `PersonID`,
+  NULLIF(JSON_VALUE(`Data`, '$.ParentUserID'), '') AS `ParentUserID`,
+  JSON_VALUE(`Data`, '$.FullName') AS `FullName`,
+  JSON_VALUE(`Data`, '$.Relation') AS `Relation`,
+  JSON_VALUE(`Data`, '$.Phone') AS `Phone`,
+  JSON_VALUE(`Data`, '$.ImageUrl') AS `ImageUrl`,
+  JSON_VALUE(`Data`, '$.IdLast4') AS `IdLast4`,
+  JSON_VALUE(`Data`, '$.Status') AS `Status`,
+  CASE WHEN JSON_VALUE(`Data`, '$.CreatedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.CreatedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `CreatedAt`
+FROM `PickupPeople`;
+
+CREATE OR REPLACE VIEW `vw_Pickups` AS
+SELECT
+  JSON_VALUE(`Data`, '$.PickupID') AS `PickupID`,
+  JSON_VALUE(`Data`, '$.StudentIDs') AS `StudentIDs`,
+  NULLIF(JSON_VALUE(`Data`, '$.ParentUserID'), '') AS `ParentUserID`,
+  NULLIF(JSON_VALUE(`Data`, '$.PersonID'), '') AS `PersonID`,
+  JSON_VALUE(`Data`, '$.PersonName') AS `PersonName`,
+  JSON_VALUE(`Data`, '$.PersonRelation') AS `PersonRelation`,
+  JSON_VALUE(`Data`, '$.PersonPhoto') AS `PersonPhoto`,
+  JSON_VALUE(`Data`, '$.PersonIdLast4') AS `PersonIdLast4`,
+  JSON_VALUE(`Data`, '$.Code') AS `Code`,
+  JSON_VALUE(`Data`, '$.ValidFrom') AS `ValidFrom`,
+  JSON_VALUE(`Data`, '$.ValidTo') AS `ValidTo`,
+  JSON_VALUE(`Data`, '$.Status') AS `Status`,
+  JSON_VALUE(`Data`, '$.Approval') AS `Approval`,
+  JSON_VALUE(`Data`, '$.NeedApproval') AS `NeedApproval`,
+  JSON_VALUE(`Data`, '$.Handed') AS `Handed`,
+  JSON_VALUE(`Data`, '$.Note') AS `Note`,
+  CASE WHEN JSON_VALUE(`Data`, '$.CreatedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.CreatedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `CreatedAt`
+FROM `Pickups`;
+
+CREATE OR REPLACE VIEW `vw_PickupEvents` AS
+SELECT
+  JSON_VALUE(`Data`, '$.EventID') AS `EventID`,
+  NULLIF(JSON_VALUE(`Data`, '$.PickupID'), '') AS `PickupID`,
+  JSON_VALUE(`Data`, '$.Type') AS `Type`,
+  NULLIF(JSON_VALUE(`Data`, '$.UserID'), '') AS `UserID`,
+  JSON_VALUE(`Data`, '$.Role') AS `Role`,
+  JSON_VALUE(`Data`, '$.Details') AS `Details`,
+  CASE WHEN JSON_VALUE(`Data`, '$.At') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.At'), 1, 19), 'T', ' ') AS DATETIME) END AS `At`
+FROM `PickupEvents`;
+
+CREATE OR REPLACE VIEW `vw_Incidents` AS
+SELECT
+  JSON_VALUE(`Data`, '$.IncidentID') AS `IncidentID`,
+  NULLIF(JSON_VALUE(`Data`, '$.StudentID'), '') AS `StudentID`,
+  NULLIF(JSON_VALUE(`Data`, '$.ClassID'), '') AS `ClassID`,
+  JSON_VALUE(`Data`, '$.Type') AS `Type`,
+  JSON_VALUE(`Data`, '$.Severity') AS `Severity`,
+  JSON_VALUE(`Data`, '$.Location') AS `Location`,
+  JSON_VALUE(`Data`, '$.Description') AS `Description`,
+  JSON_VALUE(`Data`, '$.Action') AS `Action`,
+  JSON_VALUE(`Data`, '$.Photo') AS `Photo`,
+  JSON_VALUE(`Data`, '$.ReportedBy') AS `ReportedBy`,
+  JSON_VALUE(`Data`, '$.ReporterName') AS `ReporterName`,
+  CASE WHEN JSON_VALUE(`Data`, '$.At') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.At'), 1, 19), 'T', ' ') AS DATETIME) END AS `At`,
+  JSON_VALUE(`Data`, '$.ParentCalled') AS `ParentCalled`,
+  CASE WHEN JSON_VALUE(`Data`, '$.ParentNotifiedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.ParentNotifiedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `ParentNotifiedAt`,
+  CASE WHEN JSON_VALUE(`Data`, '$.AckAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.AckAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `AckAt`,
+  JSON_VALUE(`Data`, '$.AckNote') AS `AckNote`,
+  JSON_VALUE(`Data`, '$.Status') AS `Status`,
+  JSON_VALUE(`Data`, '$.ManagerNote') AS `ManagerNote`,
+  CASE WHEN JSON_VALUE(`Data`, '$.ClosedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.ClosedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `ClosedAt`
+FROM `Incidents`;
+
+CREATE OR REPLACE VIEW `vw_HealthProfiles` AS
+SELECT
+  JSON_VALUE(`Data`, '$.StudentID') AS `StudentID`,
+  JSON_VALUE(`Data`, '$.Conditions') AS `Conditions`,
+  JSON_VALUE(`Data`, '$.Medications') AS `Medications`,
+  JSON_VALUE(`Data`, '$.BloodType') AS `BloodType`,
+  JSON_VALUE(`Data`, '$.DoctorName') AS `DoctorName`,
+  JSON_VALUE(`Data`, '$.DoctorPhone') AS `DoctorPhone`,
+  JSON_VALUE(`Data`, '$.EmergencyName') AS `EmergencyName`,
+  JSON_VALUE(`Data`, '$.EmergencyPhone') AS `EmergencyPhone`,
+  JSON_VALUE(`Data`, '$.Notes') AS `Notes`,
+  CASE WHEN JSON_VALUE(`Data`, '$.UpdatedAt') REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN CAST(REPLACE(SUBSTR(JSON_VALUE(`Data`, '$.UpdatedAt'), 1, 19), 'T', ' ') AS DATETIME) END AS `UpdatedAt`,
+  JSON_VALUE(`Data`, '$.UpdatedBy') AS `UpdatedBy`
+FROM `HealthProfiles`;
 

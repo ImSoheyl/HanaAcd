@@ -2,11 +2,12 @@
  * پورتِ Teacher.gs — پنلِ معلم: اطلاعاتِ کلاسِ خودش + حضور و غیابِ روزانه.
  * فقط Teacher به این توابع دسترسی دارد و همیشه فقط به کلاسِ متصل به
  * پرونده‌ی خودش (req.session.linkedId) دسترسی می‌یابد.
+ * استثنا: مؤسس/مدیر در «حالتِ معلم» (actAsTeacher) به کلاسِ انتخاب‌شده یا همه‌ی کلاس‌ها دسترسی دارد.
  */
 const db = require('../db');
 const { newId } = require('../utils/crypto');
 const { logAction } = require('../utils/log');
-const { teacherOwnClassId } = require('../utils/classHelpers');
+const { teacherOwnClassId, isActingTeacher, teacherScope, teacherScopeStudents, studentInTeacherScope } = require('../utils/classHelpers');
 const { isIsoDate } = require('../utils/inputs');
 
 /**
@@ -17,8 +18,31 @@ const { isIsoDate } = require('../utils/inputs');
 const LATE_NOTE = 'late';
 const ALLOWED_STATUS = new Set(['Present', 'Late', 'Absent', 'Excused', '']);
 
-/** POST /api/teacher/getMyClassInfo — اطلاعاتِ کلاسِ من + فهرستِ دانش‌آموزانِ فعالِ آن */
+/** POST /api/teacher/getMyClassInfo — اطلاعاتِ کلاسِ من + فهرستِ دانش‌آموزانِ فعالِ آن.
+ *  مؤسس/مدیر در حالتِ معلم: کلاسِ انتخاب‌شده، یا (classId='ALL') همه‌ی دانش‌آموزانِ فعال + فهرستِ کلاس‌ها برایِ انتخابگر */
 function getMyClassInfo(req, res) {
+  const mapStudent = (s) => ({
+    id: s.StudentID, fullName: s.FullName, imageUrl: s.ImageUrl || '',
+    allergies: s.Allergies || '', parentName: s.ParentName || '', parentPhone: s.ParentPhone || '',
+    birthDate: s.BirthDate || '', classId: s.ClassID || ''
+  });
+  const byName = (a, b) => a.fullName.localeCompare(b.fullName, 'fa');
+
+  if (isActingTeacher(req.session)) {
+    try {
+      const sc = teacherScope(req.session);
+      const classes = db.all('Classes').filter((c) => c.ClassID).map((c) => ({ id: c.ClassID, name: c.ClassName }));
+      const students = teacherScopeStudents(req.session, (s) => s.Status === 'Active').map(mapStudent).sort(byName);
+      const cls = sc.classId ? db.find('Classes', (c) => String(c.ClassID) === String(sc.classId)) : null;
+      return res.json({
+        success: true, actingAsTeacher: true, allClasses: sc.all, classes,
+        classId: sc.all ? 'ALL' : sc.classId, className: sc.all ? 'همه‌ی کلاس‌ها' : (cls ? cls.ClassName : ''), students
+      });
+    } catch (err) {
+      return res.json({ success: false, message: `خطای سیستمی: ${err.message}` });
+    }
+  }
+
   const teacherId = req.session.linkedId;
   if (!teacherId) return res.json({ success: false, message: 'حساب شما به هیچ پرونده‌ی معلمی متصل نیست.' });
 
@@ -27,13 +51,7 @@ function getMyClassInfo(req, res) {
     if (!classId) return res.json({ success: true, classId: '', className: '', students: [] });
 
     const cls = db.find('Classes', (c) => c.ClassID === classId);
-    const students = db.filter('Students', (s) => s.ClassID === classId && s.Status === 'Active')
-      .map((s) => ({
-        id: s.StudentID, fullName: s.FullName, imageUrl: s.ImageUrl || '',
-        allergies: s.Allergies || '', parentName: s.ParentName || '', parentPhone: s.ParentPhone || '',
-        birthDate: s.BirthDate || ''
-      }))
-      .sort((a, b) => a.fullName.localeCompare(b.fullName, 'fa'));
+    const students = db.filter('Students', (s) => s.ClassID === classId && s.Status === 'Active').map(mapStudent).sort(byName);
 
     res.json({ success: true, classId, className: cls ? cls.ClassName : '', students });
   } catch (err) {
@@ -47,8 +65,7 @@ function getAttendanceForDate(req, res) {
   try {
     const out = {};
     // فقط دانش‌آموزانِ کلاسِ خودِ معلم (قبلاً حضورِ کلِ مدرسه برگردانده می‌شد)
-    const myClassId = teacherOwnClassId(req.session.linkedId);
-    const mine = new Set(myClassId ? db.filter('Students', (s) => String(s.ClassID) === String(myClassId)).map((s) => String(s.StudentID)) : []);
+    const mine = new Set(teacherScopeStudents(req.session).map((s) => String(s.StudentID)));
     db.filter('Attendance', (a) => a.Date === dateStr && mine.has(String(a.StudentID))).forEach((a) => {
       out[a.StudentID] = (a.Status === 'Present' && a.Notes === LATE_NOTE) ? 'Late' : a.Status;
     });
@@ -69,10 +86,10 @@ function saveAttendance(req, res) {
     return res.json({ success: false, message: 'داده‌ای برای ثبت حضور و غیاب وجود ندارد.' });
   }
   try {
-    const myClassId = teacherOwnClassId(req.session.linkedId);
-    if (!myClassId) return res.json({ success: false, message: 'حساب شما به هیچ کلاسی متصل نیست.' });
+    const scope = teacherScope(req.session);
+    if (!scope.all && !scope.classId) return res.json({ success: false, message: 'حساب شما به هیچ کلاسی متصل نیست.' });
 
-    const myStudentIds = new Set(db.filter('Students', (s) => s.ClassID === myClassId).map((s) => s.StudentID));
+    const myStudentIds = new Set(teacherScopeStudents(req.session).map((s) => s.StudentID));
     const validRecords = records.filter((r) => r && myStudentIds.has(r.studentId) && ALLOWED_STATUS.has(r.status));
     if (!validRecords.length) return res.json({ success: false, message: 'هیچ‌کدام از دانش‌آموزان ارسال‌شده در کلاس شما نیستند.' });
 
@@ -104,9 +121,7 @@ function saveAttendance(req, res) {
 function getStudentAttendanceHistory(req, res) {
   const { studentId } = req.body || {};
   try {
-    const myClassId = teacherOwnClassId(req.session.linkedId);
-    const student = db.find('Students', (s) => String(s.StudentID) === String(studentId));
-    if (!myClassId || !student || String(student.ClassID) !== String(myClassId)) {
+    if (!studentInTeacherScope(req.session, studentId)) {
       return res.json({ success: false, message: 'این دانش‌آموز در کلاسِ شما نیست.', days: [], rate: null });
     }
     const since = Date.now() - 30 * 86400000;

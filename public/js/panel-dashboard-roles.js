@@ -59,6 +59,11 @@
         card({ id: 'dxPay', cls: 's4', tone: 'sky', icon: 'wallet', title: 'آخرین فیش حقوقی', sub: 'پرداخت‌های من', right: more('mypayslip', 'فیش‌ها'), sk: 3 })
       ]));
     var root = after(view), rings = root.querySelector('#dxRings');
+    // مؤسس/مدیر در «نقشِ معلم»: فیش حقوقیِ معلم برایِ او معنا ندارد
+    if (STATE.actAsTeacher) {
+      Array.prototype.forEach.call(root.querySelectorAll('[data-nav="mypayslip"]'), function (b) { b.remove(); });
+      var pc = root.querySelector('#dxPay'); if (pc) { var host = pc.closest('.dx-card') || pc; host.remove(); }
+    }
 
     function ringsUpdate() {
       var att = S.att ? Object.keys(S.att).map(function (k) { return S.att[k]; }) : null;
@@ -247,7 +252,7 @@
       var mood = rep.mood && MOOD[rep.mood] ? MOOD[rep.mood] : null;
       var tile = function (ic, l, v) { return v ? '<div class="dx-dtile"><span>' + icon(ic) + '</span><small>' + l + '</small><b>' + esc(v) + '</b></div>' : ''; };
       return '<div class="dx-daily"><span class="dx-mood">' + (mood ? mood[0] : '🙂') + '</span><div><h4>' + (mood ? esc(mood[1]) + ' بود' : 'گزارشِ روز') + '</h4><small>' + esc(rep.dateLabel || '') + '</small></div></div>' +
-        '<div class="dx-dtiles">' + tile('heart', 'غذا', rep.meal) + tile('clock', 'خواب', rep.sleep) + '</div>' +
+        '<div class="dx-dtiles">' + tile('heart', 'غذا', rep.meal) + '</div>' +
         (rep.activities ? '<p class="dx-para"><b>فعالیت‌ها: </b>' + esc(rep.activities) + '</p>' : '') +
         (rep.skillsNotes ? '<p class="dx-para"><b>یادداشتِ مربی: </b>' + esc(rep.skillsNotes) + '</p>' : '') +
         (rep.homeTip ? '<p class="dx-tip-box">' + icon('sparkle') + '<span>' + esc(rep.homeTip) + '</span></p>' : '');

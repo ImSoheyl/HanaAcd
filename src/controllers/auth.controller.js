@@ -1,4 +1,5 @@
 const db = require('../db');
+const { effectiveParentImage } = require('../utils/profilePhotos');
 const { generateSalt, hashPassword, verifyPassword, secureToken, hashSessionToken } = require('../utils/crypto');
 const { logAction } = require('../utils/log');
 
@@ -125,7 +126,7 @@ async function login(req, res) {
     fullName: user.FullName,
     userId: user.UserID,
     linkedId: user.LinkedID,
-    imageUrl: user.ProfileImageUrl || '',
+    imageUrl: effectiveParentImage(user),
     mustChangePassword: !!user.MustChangePassword
   });
 }

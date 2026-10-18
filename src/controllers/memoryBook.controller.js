@@ -93,9 +93,9 @@ function collect(student) {
 
   const reports = db.filter('Reports', (r) => String(r.StudentID) === String(sid));
   const moods = {}; Object.keys(MOODS).forEach((k) => { moods[k] = { n: 0, emoji: MOODS[k][0], label: MOODS[k][1] }; });
-  let meal = 0, sleep = 0; const words = {};
+  let meal = 0; const words = {};
   reports.forEach((r) => {
-    if (moods[r.Mood]) moods[r.Mood].n++; if (r.Meal === 'Full') meal++; if (r.Sleep === 'Good') sleep++;
+    if (moods[r.Mood]) moods[r.Mood].n++; if (r.Meal === 'Full') meal++;
     String(r.Activities || '').split(/[،,;\n/]+/).map((x) => x.trim()).filter((x) => x.length > 1 && x.length < 40).forEach((w) => { words[w] = (words[w] || 0) + 1; });
   });
   const att = db.filter('Attendance', (a) => String(a.StudentID) === String(sid));
@@ -117,7 +117,7 @@ function collect(student) {
     gardenSvg: G.svg(checklist), garden: lv, areas: stt.areas, badges: G.badges(checklist), photos, talents,
     letter: rep ? letterBlocks(rep.ReportText) : [],
     stats: { reports: reports.length, moods, attendanceRate: att.length ? Math.round(present / att.length * 100) : null, mealRate: reports.length ? Math.round(meal / reports.length * 100) : null,
-      sleepRate: reports.length ? Math.round(sleep / reports.length * 100) : null, activities: Object.keys(words).sort((a, b) => words[b] - words[a]).slice(0, 10) },
+      activities: Object.keys(words).sort((a, b) => words[b] - words[a]).slice(0, 10) },
     staffSignatureUrl: tUser ? getUserSignatureUrl(tUser.UserID) : ''
   };
 }

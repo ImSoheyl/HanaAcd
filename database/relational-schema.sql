@@ -5,6 +5,11 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `r_HealthProfiles`;
+DROP TABLE IF EXISTS `r_Incidents`;
+DROP TABLE IF EXISTS `r_PickupEvents`;
+DROP TABLE IF EXISTS `r_Pickups`;
+DROP TABLE IF EXISTS `r_PickupPeople`;
 DROP TABLE IF EXISTS `r_PushSubscriptions`;
 DROP TABLE IF EXISTS `r_Settings`;
 DROP TABLE IF EXISTS `r_BulkCharges`;
@@ -14,6 +19,7 @@ DROP TABLE IF EXISTS `r_ConsentSignatures`;
 DROP TABLE IF EXISTS `r_ConsentForms`;
 DROP TABLE IF EXISTS `r_ContractSignatures`;
 DROP TABLE IF EXISTS `r_Signatures`;
+DROP TABLE IF EXISTS `r_NotifyLinks`;
 DROP TABLE IF EXISTS `r_GrowthReports`;
 DROP TABLE IF EXISTS `r_AlbumComments`;
 DROP TABLE IF EXISTS `r_AlbumLikes`;
@@ -67,6 +73,8 @@ CREATE TABLE `r_Users` (
   `FailedLoginCount` VARCHAR(255) NULL,
   `LockedUntil` VARCHAR(255) NULL,
   `MustChangePassword` VARCHAR(255) NULL,
+  `ProfilePhotoSource` VARCHAR(255) NULL,
+  `ChildPhotoFromParent` VARCHAR(255) NULL,
   PRIMARY KEY (`UserID`),
   KEY `ix_Users_Status` (`Status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -384,6 +392,8 @@ CREATE TABLE `r_Reports` (
   `TeacherID` VARCHAR(64) NULL,
   `CreatedAt` DATETIME NULL,
   `PublicVisible` VARCHAR(255) NULL,
+  `Narrative` VARCHAR(255) NULL,
+  `HomeTip` VARCHAR(255) NULL,
   PRIMARY KEY (`ReportID`),
   KEY `ix_Reports_StudentID` (`StudentID`),
   KEY `ix_Reports_TeacherID` (`TeacherID`),
@@ -492,19 +502,18 @@ CREATE TABLE `r_SkillPrereq` (
   `RowID` VARCHAR(64) NOT NULL,
   `SkillKey` VARCHAR(255) NULL,
   `ReqKey` VARCHAR(255) NULL,
-  `Kind` VARCHAR(20) NULL,
+  `Kind` VARCHAR(40) NULL,
   `UpdatedAt` DATETIME NULL,
   `UpdatedBy` VARCHAR(255) NULL,
-  PRIMARY KEY (`RowID`),
-  KEY `ix_SkillPrereq_SkillKey` (`SkillKey`)
+  PRIMARY KEY (`RowID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `r_SkillHistory` (
   `RowID` VARCHAR(64) NOT NULL,
   `StudentID` VARCHAR(64) NULL,
   `SkillKey` VARCHAR(255) NULL,
-  `FromStatus` VARCHAR(40) NULL,
-  `ToStatus` VARCHAR(40) NULL,
+  `FromStatus` VARCHAR(255) NULL,
+  `ToStatus` VARCHAR(255) NULL,
   `At` DATETIME NULL,
   `By` VARCHAR(255) NULL,
   PRIMARY KEY (`RowID`),
@@ -710,10 +719,21 @@ CREATE TABLE `r_GrowthReports` (
   KEY `ix_GrowthReports_Status` (`Status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `r_NotifyLinks` (
+  `LinkID` VARCHAR(64) NOT NULL,
+  `UserID` VARCHAR(64) NULL,
+  `Channel` VARCHAR(255) NULL,
+  `ChatID` VARCHAR(64) NULL,
+  `LinkedAt` DATETIME NULL,
+  PRIMARY KEY (`LinkID`),
+  KEY `ix_NotifyLinks_UserID` (`UserID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `r_Signatures` (
   `UserID` VARCHAR(64) NOT NULL,
   `SignatureUrl` VARCHAR(255) NULL,
   `UpdatedAt` DATETIME NULL,
+  `Mode` VARCHAR(255) NULL,
   PRIMARY KEY (`UserID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -725,6 +745,9 @@ CREATE TABLE `r_ContractSignatures` (
   `SignedByName` VARCHAR(255) NULL,
   `SignatureUrlSnapshot` VARCHAR(255) NULL,
   `SignedAt` DATETIME NULL,
+  `StaffSignatureSnapshot` VARCHAR(255) NULL,
+  `StaffStampSnapshot` VARCHAR(255) NULL,
+  `StaffFrozen` VARCHAR(255) NULL,
   PRIMARY KEY (`ID`),
   KEY `ix_ContractSignatures_StudentID` (`StudentID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -775,6 +798,9 @@ CREATE TABLE `r_ConsentSignatures` (
   `ClauseAcks` VARCHAR(255) NULL,
   `RemindedAt` DATETIME NULL,
   `RemindCount` VARCHAR(255) NULL,
+  `StaffSignatureSnapshot` VARCHAR(255) NULL,
+  `StaffStampSnapshot` VARCHAR(255) NULL,
+  `StaffFrozen` VARCHAR(255) NULL,
   PRIMARY KEY (`ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -842,6 +868,95 @@ CREATE TABLE `r_PushSubscriptions` (
   KEY `ix_PushSubscriptions_UserID` (`UserID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `r_PickupPeople` (
+  `PersonID` VARCHAR(64) NOT NULL,
+  `ParentUserID` VARCHAR(64) NULL,
+  `FullName` VARCHAR(255) NULL,
+  `Relation` VARCHAR(255) NULL,
+  `Phone` VARCHAR(255) NULL,
+  `ImageUrl` VARCHAR(255) NULL,
+  `IdLast4` VARCHAR(255) NULL,
+  `Status` VARCHAR(40) NULL,
+  `CreatedAt` DATETIME NULL,
+  PRIMARY KEY (`PersonID`),
+  KEY `ix_PickupPeople_Status` (`Status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `r_Pickups` (
+  `PickupID` VARCHAR(64) NOT NULL,
+  `StudentIDs` VARCHAR(255) NULL,
+  `ParentUserID` VARCHAR(64) NULL,
+  `PersonID` VARCHAR(64) NULL,
+  `PersonName` VARCHAR(255) NULL,
+  `PersonRelation` VARCHAR(255) NULL,
+  `PersonPhoto` LONGTEXT NULL,
+  `PersonIdLast4` VARCHAR(255) NULL,
+  `Code` VARCHAR(255) NULL,
+  `ValidFrom` VARCHAR(255) NULL,
+  `ValidTo` VARCHAR(255) NULL,
+  `Status` VARCHAR(40) NULL,
+  `Approval` VARCHAR(255) NULL,
+  `NeedApproval` VARCHAR(255) NULL,
+  `Handed` VARCHAR(255) NULL,
+  `Note` TEXT NULL,
+  `CreatedAt` DATETIME NULL,
+  PRIMARY KEY (`PickupID`),
+  KEY `ix_Pickups_Status` (`Status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `r_PickupEvents` (
+  `EventID` VARCHAR(64) NOT NULL,
+  `PickupID` VARCHAR(64) NULL,
+  `Type` VARCHAR(40) NULL,
+  `UserID` VARCHAR(64) NULL,
+  `Role` VARCHAR(40) NULL,
+  `Details` VARCHAR(255) NULL,
+  `At` DATETIME NULL,
+  PRIMARY KEY (`EventID`),
+  KEY `ix_PickupEvents_UserID` (`UserID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `r_Incidents` (
+  `IncidentID` VARCHAR(64) NOT NULL,
+  `StudentID` VARCHAR(64) NULL,
+  `ClassID` VARCHAR(64) NULL,
+  `Type` VARCHAR(40) NULL,
+  `Severity` VARCHAR(255) NULL,
+  `Location` VARCHAR(255) NULL,
+  `Description` TEXT NULL,
+  `Action` VARCHAR(255) NULL,
+  `Photo` LONGTEXT NULL,
+  `ReportedBy` VARCHAR(255) NULL,
+  `ReporterName` VARCHAR(255) NULL,
+  `At` DATETIME NULL,
+  `ParentCalled` VARCHAR(255) NULL,
+  `ParentNotifiedAt` DATETIME NULL,
+  `AckAt` DATETIME NULL,
+  `AckNote` TEXT NULL,
+  `Status` VARCHAR(40) NULL,
+  `ManagerNote` TEXT NULL,
+  `ClosedAt` DATETIME NULL,
+  PRIMARY KEY (`IncidentID`),
+  KEY `ix_Incidents_StudentID` (`StudentID`),
+  KEY `ix_Incidents_ClassID` (`ClassID`),
+  KEY `ix_Incidents_Status` (`Status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `r_HealthProfiles` (
+  `StudentID` VARCHAR(64) NOT NULL,
+  `Conditions` VARCHAR(255) NULL,
+  `Medications` VARCHAR(255) NULL,
+  `BloodType` VARCHAR(40) NULL,
+  `DoctorName` VARCHAR(255) NULL,
+  `DoctorPhone` VARCHAR(255) NULL,
+  `EmergencyName` VARCHAR(255) NULL,
+  `EmergencyPhone` VARCHAR(255) NULL,
+  `Notes` TEXT NULL,
+  `UpdatedAt` DATETIME NULL,
+  `UpdatedBy` VARCHAR(255) NULL,
+  PRIMARY KEY (`StudentID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- ------------------------------- بارگذاری از ویوها -------------------------------
 INSERT INTO `r_Users` SELECT * FROM `vw_Users`;
@@ -867,6 +982,8 @@ INSERT INTO `r_Expenses` SELECT * FROM `vw_Expenses`;
 INSERT INTO `r_Salaries` SELECT * FROM `vw_Salaries`;
 INSERT INTO `r_OtherIncome` SELECT * FROM `vw_OtherIncome`;
 INSERT INTO `r_SkillPortfolio` SELECT * FROM `vw_SkillPortfolio`;
+INSERT INTO `r_SkillPrereq` SELECT * FROM `vw_SkillPrereq`;
+INSERT INTO `r_SkillHistory` SELECT * FROM `vw_SkillHistory`;
 INSERT INTO `r_GrowthLogs` SELECT * FROM `vw_GrowthLogs`;
 INSERT INTO `r_PaypingPending` SELECT * FROM `vw_PaypingPending`;
 INSERT INTO `r_Announcements` SELECT * FROM `vw_Announcements`;
@@ -879,6 +996,7 @@ INSERT INTO `r_ClassAlbum` SELECT * FROM `vw_ClassAlbum`;
 INSERT INTO `r_AlbumLikes` SELECT * FROM `vw_AlbumLikes`;
 INSERT INTO `r_AlbumComments` SELECT * FROM `vw_AlbumComments`;
 INSERT INTO `r_GrowthReports` SELECT * FROM `vw_GrowthReports`;
+INSERT INTO `r_NotifyLinks` SELECT * FROM `vw_NotifyLinks`;
 INSERT INTO `r_Signatures` SELECT * FROM `vw_Signatures`;
 INSERT INTO `r_ContractSignatures` SELECT * FROM `vw_ContractSignatures`;
 INSERT INTO `r_ConsentForms` SELECT * FROM `vw_ConsentForms`;
@@ -888,5 +1006,10 @@ INSERT INTO `r_ConsentAudit` SELECT * FROM `vw_ConsentAudit`;
 INSERT INTO `r_BulkCharges` SELECT * FROM `vw_BulkCharges`;
 INSERT INTO `r_Settings` SELECT * FROM `vw_Settings`;
 INSERT INTO `r_PushSubscriptions` SELECT * FROM `vw_PushSubscriptions`;
+INSERT INTO `r_PickupPeople` SELECT * FROM `vw_PickupPeople`;
+INSERT INTO `r_Pickups` SELECT * FROM `vw_Pickups`;
+INSERT INTO `r_PickupEvents` SELECT * FROM `vw_PickupEvents`;
+INSERT INTO `r_Incidents` SELECT * FROM `vw_Incidents`;
+INSERT INTO `r_HealthProfiles` SELECT * FROM `vw_HealthProfiles`;
 
 SET FOREIGN_KEY_CHECKS = 1;

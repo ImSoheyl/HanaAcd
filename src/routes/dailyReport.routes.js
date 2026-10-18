@@ -15,6 +15,8 @@ router.post('/getMyClassDailyReportStatus', requireRole('Teacher'), ctrl.getMyCl
 router.post('/getMyClassDailyReportsForDate', requireRole('Teacher'), ctrl.getMyClassDailyReportsForDate);
 router.post('/composeSmartReports', requireRole('Teacher', 'Manager', 'Founder'), ctrl.composeSmartReports);
 router.post('/saveDailyReportsBulk', requireRole('Teacher', 'Manager', 'Founder'), ctrl.saveDailyReportsBulk);
+router.post('/suggestGrowthFromReports', requireRole('Teacher', 'Manager', 'Founder'), ctrl.suggestGrowthFromReports);
+router.post('/applyGrowthSuggestions', requireRole('Teacher', 'Manager', 'Founder'), ctrl.applyGrowthSuggestions);
 router.post('/getAllStudentsDailyReportStatus', requireRole('Manager', 'Founder'), ctrl.getAllStudentsDailyReportStatus);
 router.post('/getDailyReportsForChild', requireRole('Parent'), ctrl.getDailyReportsForChild);
 router.post('/toggleReportPublicVisible', requireRole('Manager', 'Founder'), ctrl.toggleReportPublicVisible);

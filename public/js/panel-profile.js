@@ -63,11 +63,13 @@
         '<div class="pf-avatar" id="pfAvatar"><div class="pf-ring"><div class="pf-photo" id="pfPhoto">' + avatarInner() + '</div></div>' +
           '<button type="button" class="pf-cam" id="pfCam" aria-label="تغییر عکس پروفایل">' + icon('camera') + '</button></div>' +
         '<div class="pf-who"><h2>' + esc(s.fullName || '') + '</h2><span class="pf-role">' + esc(ROLE[s.role] || s.role || '') + '</span></div>' +
-        '<p class="pf-hint">عکس را انتخاب کنید یا همین‌جا رها کنید. قبل از ارسال، برش و فشرده می‌شود تا سبک و سریع بماند.</p>' +
+        '<p class="pf-hint">' + (s.role === 'Parent' ? 'این عکسِ <b>خودِ شماست</b>؛ عکسِ فرزندان جدا و در بخشِ پایین است. ' : '') + 'عکس را انتخاب کنید یا همین‌جا رها کنید. قبل از ارسال، برش و فشرده می‌شود تا سبک و سریع بماند.</p>' +
         '<div class="pf-actions"><button type="button" class="btn btn-primary" id="pfChoose">' + icon('upload') + ' انتخاب عکس</button>' +
           '<button type="button" class="btn btn-soft" id="pfRemove"' + (s.imageUrl ? '' : ' hidden') + '>' + icon('trash') + ' حذف</button></div>' +
       '</div>' +
+      (s.role === 'Parent' ? '<div class="pf-kids" id="pfKids"><div class="pf-kids-load">در حال بارگذاریِ فرزندان…</div></div>' : '') +
       '<div class="pf-editor" id="pfEditor" hidden>' +
+        '<div class="pf-target" id="pfTarget"></div>' +
         '<div class="pf-stage"><canvas id="pfCanvas" width="' + VIEW + '" height="' + VIEW + '" aria-label="پیش‌نمایشِ برش"></canvas><div class="pf-mask" aria-hidden="true"></div></div>' +
         '<label class="pf-zoom"><span>کوچک</span><input type="range" id="pfZoom" min="100" max="300" value="100" aria-label="زوم"><span>بزرگ</span></label>' +
         '<div class="pf-meta" id="pfMeta"></div>' +
@@ -81,6 +83,7 @@
     var card = qs('pfCard'); if (!card) return;
     var file = qs('pfFile'), editor = qs('pfEditor'), cv = qs('pfCanvas'), ctx = cv.getContext('2d'), zoom = qs('pfZoom');
     var st = null; // {bmp, ox, oy, z, srcSize}
+    var target = { kind: 'own' }; // عکسِ خودِ کاربر یا عکسِ یکی از فرزندان (ولی)
 
     function clamp() {
       var base = Math.max(VIEW / st.bmp.width, VIEW / st.bmp.height), sc = base * st.z, dw = st.bmp.width * sc, dh = st.bmp.height * sc;
@@ -109,14 +112,15 @@
       var e = window.HanaImg.encode(tmp, 0.8); st.out = e;
       qs('pfMeta').innerHTML = 'حجمِ نهایی ≈ <b>' + kb(e.bytes) + '</b> <small>(از ' + kb(st.srcSize) + ')</small>';
     }
-    function close() { editor.hidden = true; if (st && st.bmp.close) st.bmp.close(); st = null; file.value = ''; }
+    function close() { target = { kind: 'own' }; qs('pfTarget').textContent = ''; editor.hidden = true; if (st && st.bmp.close) st.bmp.close(); st = null; file.value = ''; }
 
-    qs('pfChoose').addEventListener('click', function () { file.click(); });
-    qs('pfCam').addEventListener('click', function () { file.click(); });
+    function pickFor(t) { target = t; qs('pfTarget').textContent = t.kind === 'child' ? 'عکسِ فرزند: ' + (t.name || '') : 'عکسِ شما'; file.click(); }
+    qs('pfChoose').addEventListener('click', function () { pickFor({ kind: 'own' }); });
+    qs('pfCam').addEventListener('click', function () { pickFor({ kind: 'own' }); });
     file.addEventListener('change', function () { open(file.files && file.files[0]); });
     ['dragenter', 'dragover'].forEach(function (ev) { card.addEventListener(ev, function (e) { e.preventDefault(); card.classList.add('drag'); }); });
     ['dragleave', 'drop'].forEach(function (ev) { card.addEventListener(ev, function (e) { e.preventDefault(); card.classList.remove('drag'); }); });
-    card.addEventListener('drop', function (e) { open(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+    card.addEventListener('drop', function (e) { target = { kind: 'own' }; open(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
 
     // کشیدن برای جابه‌جایی + زوم
     var drag = null;
@@ -129,29 +133,83 @@
     });
     zoom.addEventListener('change', function () { if (st) meta(); });
     qs('pfCancel').addEventListener('click', close);
+    card.addEventListener('pf-pick-child', function (e) { pickFor({ kind: 'child', id: e.detail.id, name: e.detail.name }); });
 
     qs('pfSave').addEventListener('click', function () {
       if (!st) return; var btn = qs('pfSave'); btn.disabled = true; btn.textContent = 'در حال ذخیره…';
       var tmp = document.createElement('canvas'); tmp.width = tmp.height = OUT; draw(tmp, OUT);
       var e = window.HanaImg.encode(tmp, 0.8);
-      api('uploads', 'uploadOwnProfilePhoto', { base64Data: e.dataUrl, mimeType: e.mime }).then(function (r) {
+      var isChild = target.kind === 'child', childId = target.id;
+      var req = isChild ? api('uploads', 'uploadChildProfilePhoto', { studentId: childId, base64Data: e.dataUrl, mimeType: e.mime })
+                        : api('uploads', 'uploadOwnProfilePhoto', { base64Data: e.dataUrl, mimeType: e.mime });
+      req.then(function (r) {
         btn.disabled = false; btn.textContent = 'ذخیره‌ی عکس';
         if (!r.success) return toast(r.message || 'ذخیره‌ی عکس انجام نشد.', 'error');
-        STATE.session.imageUrl = r.url; qs('pfPhoto').innerHTML = avatarInner(); qs('pfRemove').hidden = false; syncChrome(); close();
-        toast('عکس پروفایل به‌روز شد.', 'success');
+        if (!isChild) { STATE.session.imageUrl = r.shown != null ? r.shown : r.url; qs('pfPhoto').innerHTML = avatarInner(); qs('pfRemove').hidden = false; syncChrome(); }
+        close();
+        toast(isChild ? 'عکسِ فرزند به‌روز شد.' : 'عکس پروفایل به‌روز شد.', 'success');
+        loadKids();
       }).catch(function (err) { btn.disabled = false; btn.textContent = 'ذخیره‌ی عکس'; toast(err.message || 'خطا در ارتباط با سرور', 'error'); });
     });
     qs('pfRemove').addEventListener('click', function () {
       api('uploads', 'removeOwnProfilePhoto', {}).then(function (r) {
         if (!r.success) return toast(r.message || 'حذفِ عکس انجام نشد.', 'error');
-        STATE.session.imageUrl = ''; qs('pfPhoto').innerHTML = avatarInner(); qs('pfRemove').hidden = true; syncChrome();
+        STATE.session.imageUrl = r.shown || ''; qs('pfPhoto').innerHTML = avatarInner(); qs('pfRemove').hidden = !r.shown; syncChrome();
         toast('عکس پروفایل حذف شد.', 'success');
+        loadKids();
+      }).catch(function (err) { toast(err.message, 'error'); });
+    });
+  }
+
+  /* ---------- ولی: عکسِ هر فرزند + ترجیحاتِ نمایش ---------- */
+  function tileAv(url, name) { return url ? '<img src="' + esc(url) + '" alt="">' : '<span>' + esc(initials(name)) + '</span>'; }
+  function renderKids(box, d) {
+    var kids = d.children || [];
+    if (!kids.length) { box.innerHTML = ''; return; }
+    var opts = '<option value="own">عکسِ خودم</option>' + kids.map(function (k) { return '<option value="child:' + esc(k.id) + '"' + (d.parentSource === 'child:' + k.id ? ' selected' : '') + '>عکسِ ' + esc(k.fullName) + '</option>'; }).join('');
+    box.innerHTML = '<h3 class="pf-sub">عکسِ فرزندان</h3><div class="pf-kid-list">' + kids.map(function (k) {
+      return '<div class="pf-kid"><span class="pf-kid-av">' + tileAv(k.shown, k.fullName) + '</span><div class="pf-kid-who"><b>' + esc(k.fullName) + '</b><small>' + (k.own ? 'عکسِ جدا دارد' : (k.shown ? 'عکسِ شما نمایش داده می‌شود' : 'بدونِ عکس')) + '</small></div>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-kid-up="' + esc(k.id) + '" data-name="' + esc(k.fullName) + '">' + icon('camera') + ' تغییر عکس</button>' +
+        (k.own ? '<button type="button" class="btn btn-soft btn-sm" data-kid-rm="' + esc(k.id) + '">' + icon('trash') + ' حذف</button>' : '') + '</div>';
+    }).join('') + '</div>' +
+    '<div class="pf-prefs"><label class="pf-pref"><span>عکسِ نمایشیِ من</span><select id="pfSrc">' + opts + '</select></label>' +
+    (kids.length === 1 ? '<label class="pf-chk"><input type="checkbox" id="pfKidFromMe"' + (d.childFromParent ? ' checked' : '') + '> عکسِ من برایِ فرزندم هم نمایش داده شود</label>' : '') +
+    '<p class="pf-hint">اگر فقط یکی از دو عکس را بگذارید (در حسابِ تک‌فرزند)، همان برایِ هر دو نمایش داده می‌شود. می‌توانید عکسِ جدا هم بگذارید.</p></div>';
+  }
+  function loadKids() {
+    var box = qs('pfKids'); if (!box) return;
+    api('uploads', 'getPhotoSettings', {}).then(function (d) {
+      if (!d.success) { box.innerHTML = ''; return; }
+      STATE.session.imageUrl = d.shown || ''; var ph = qs('pfPhoto'); if (ph) ph.innerHTML = avatarInner(); syncChrome();
+      var rm = qs('pfRemove'); if (rm) rm.hidden = !d.own;
+      renderKids(box, d);
+    }).catch(function () { box.innerHTML = ''; });
+  }
+  function wireKids() {
+    var box = qs('pfKids'); if (!box) return;
+    loadKids();
+    box.addEventListener('click', function (e) {
+      var up = e.target.closest('[data-kid-up]'), rm = e.target.closest('[data-kid-rm]');
+      if (up) { qs('pfCard').dispatchEvent(new CustomEvent('pf-pick-child', { detail: { id: up.getAttribute('data-kid-up'), name: up.getAttribute('data-name') } })); return; }
+      if (rm && window.confirm('عکسِ این فرزند حذف شود؟')) api('uploads', 'removeChildProfilePhoto', { studentId: rm.getAttribute('data-kid-rm') }).then(function (r) {
+        if (!r.success) return toast(r.message || 'حذف انجام نشد.', 'error');
+        toast(r.message || 'حذف شد.', 'success'); loadKids();
+      }).catch(function (err) { toast(err.message, 'error'); });
+    });
+    box.addEventListener('change', function (e) {
+      var body = null;
+      if (e.target.id === 'pfSrc') body = { parentSource: e.target.value };
+      else if (e.target.id === 'pfKidFromMe') body = { childFromParent: e.target.checked };
+      if (!body) return;
+      api('uploads', 'setPhotoPrefs', body).then(function (r) {
+        if (!r.success) return toast(r.message || 'ذخیره نشد.', 'error');
+        toast('ذخیره شد.', 'success'); loadKids();
       }).catch(function (err) { toast(err.message, 'error'); });
     });
   }
 
   // کارتِ پروفایل در بخشِ «پروفایل» از هابِ تنظیمات
   H.registerSettingsPart({ id: 'profile-photo', section: 'account', order: 0, render: function () {
-    return { html: '<div class="pf-wrap">' + cardHtml() + '</div>', wire: wireCard };
+    return { html: '<div class="pf-wrap">' + cardHtml() + '</div>', wire: function () { wireCard(); wireKids(); } };
   } });
 })();
